@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>화투 그림짝 맞추기</title>
+<meta name="description" content="화투 48장으로 하는 10판짜리 무료 기억력 웹게임. 뒤집어서 짝을 맞추면 오늘의 화투점이 나옵니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:dark;--wool:#4b5638;--wool2:#434d32;--stripe:#8f2f22;--back:#b3211b;--back2:#8d1511;--paper:#f3ead2;--ink:#231c14;--gold:#f0c24a}
+*{box-sizing:border-box}
+html,body{word-break:keep-all;height:100%;margin:0;overflow:hidden}
+body{background:var(--wool);color:var(--paper);font:17px/1.4 "Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo",sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;border:0;cursor:pointer;color:inherit;padding:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,.han{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400}
+/* 군용 담요 */
+#app{position:fixed;inset:0;overflow:hidden;background:
+ linear-gradient(var(--stripe),var(--stripe)) 0 calc(100% - 26px)/100% 7px no-repeat,
+ linear-gradient(var(--stripe),var(--stripe)) 0 calc(100% - 13px)/100% 3px no-repeat,
+ repeating-linear-gradient(45deg,transparent 0 3px,var(--wool2) 3px 5px),
+ repeating-linear-gradient(-45deg,transparent 0 4px,rgba(255,255,255,.035) 4px 6px),var(--wool)}
+#top{position:absolute;left:14px;right:8px;top:6px;height:46px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#ttl{font-size:26px;line-height:1}
+#left{margin-left:auto;font-size:16px}#left b{font-size:25px;font-weight:400;color:var(--gold);margin:0 1px;vertical-align:-1px}
+#left.low b{color:#ff9d84}
+.ic{background:none;width:44px;height:44px;display:grid;place-items:center}.ic svg{width:25px;height:25px}
+#tip{position:absolute;left:14px;right:14px;top:52px;text-align:center;font-size:17px;line-height:1.3;height:46px;display:grid;place-items:center;text-wrap:balance}
+#bd{position:absolute;perspective:900px}
+.c{position:absolute;left:0;top:0;background:none;transition:transform .28s cubic-bezier(.3,.8,.4,1),opacity .3s}
+.c>span{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .22s ease-out;display:block}
+.c i{position:absolute;inset:0;border-radius:3px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 0 #1d160f,0 4px 7px rgba(0,0,0,.35)}
+.c .b{background:linear-gradient(135deg,rgba(255,255,255,.13),transparent 45%),var(--back);box-shadow:inset 0 0 0 1px var(--back2),0 2px 0 #1d160f,0 4px 7px rgba(0,0,0,.35)}
+.f{background:url(cards.webp) 0 0/1200% 400%}
+.c .f{transform:rotateY(180deg)}
+.c.up>span{transform:rotateY(180deg)}
+.c.up{z-index:3}
+.c.hit>span{animation:hit .3s}.c.no>span{animation:no .3s}
+@keyframes hit{40%{transform:rotateY(180deg) scale(1.13)}}
+@keyframes no{25%{transform:rotateY(180deg) translateX(6px)}75%{transform:rotateY(180deg) translateX(-6px)}}
+.c.got{pointer-events:none;z-index:1}
+#say{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-4deg);font-size:42px;color:#fff;background:var(--stripe);padding:6px 22px 8px;white-space:nowrap;pointer-events:none;opacity:0;z-index:20}
+#say.on{animation:say 1s}
+@keyframes say{0%{opacity:0;scale:1.5}18%{opacity:1;scale:1}75%{opacity:1}100%{opacity:0}}
+#rival{position:absolute;left:14px;top:98px;font-size:15px;color:var(--gold);display:none}
+/* 결과: 장판 위에 놓인 종이 */
+#ov,#cal{position:absolute;inset:0;background:rgba(20,22,12,.72);display:none;place-items:center;z-index:40;overflow:auto;padding:12px}
+#ov.on,#cal.on{display:grid}
+#ov.on #slip{animation:in .3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes in{from{transform:translateY(40px) rotate(2deg);opacity:0}}
+#slip,#sheet{background:var(--paper);color:var(--ink);width:min(100%,340px);padding:20px 20px 18px}
+#slip h1{font-size:31px;margin:0;line-height:1.1}
+#rec{margin:4px 0 14px;font-size:17px}
+#jum{display:flex;gap:14px;align-items:center;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:14px 0}
+#jum .f{width:74px;flex:none;aspect-ratio:35/54;border-radius:2px}
+#jum small{display:block;font-size:15px}#jum b{display:block;font-size:33px;line-height:1.15;margin:2px 0 4px}#jum p{margin:0;line-height:1.4;font-size:16px}
+#next{display:block;width:100%;background:var(--back);color:#fff;font-size:23px;min-height:54px;margin-top:16px;border-radius:3px;box-shadow:0 4px 0 var(--back2)}
+#next:active{transform:translateY(3px);box-shadow:0 1px 0 var(--back2)}
+#row{display:flex;gap:8px;margin-top:12px}#row button{flex:1;min-height:46px;background:var(--ink);color:var(--paper);border-radius:3px}#row #again{flex:.55;background:#d9caa2;color:var(--ink)}
+#lvs{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:14px}#lvs button{min-height:36px;background:#e2d5b0;border-radius:2px;font-size:15px}#lvs button.w{background:var(--wool);color:#fff}#lvs button:disabled{opacity:.4;cursor:default}
+#link{display:none;width:100%;margin-top:8px;font:16px sans-serif;padding:8px;border:2px solid var(--ink);background:#fff;color:#000;user-select:text;-webkit-user-select:text}
+#sheet{width:min(100%,420px)}#sheet h2{font-size:26px;margin:0 0 10px}
+#mon{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 7px}#mon div{text-align:center;font-size:14px;line-height:1.2}#mon .f{display:block;aspect-ratio:35/54;margin-bottom:3px;border-radius:2px}
+#close{display:block;width:100%;min-height:48px;margin-top:14px;background:var(--ink);color:var(--paper);border-radius:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main id="app">
+ <div id="top"><span id="ttl" class="han"></span><span id="left">헛손질 <b class="han"></b>번 남음</span><button class="ic" id="calb" aria-label="열두 달 그림 보기"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M4 6h18v16H4zM4 11h18M9 3v5M17 3v5"/></svg></button><button class="ic" id="snd" aria-label="소리 켜고 끄기"></button></div>
+ <div id="tip" role="status"></div><div id="rival"></div>
+ <div id="bd"></div><div id="say" class="han"></div>
+ <div id="ov"><div id="slip"><h1 id="st"></h1><p id="rec"></p><div id="jum"><span class="f" id="jf"></span><div><small id="jm"></small><b id="jt" class="han"></b><p id="jp"></p></div></div><button id="next" class="han"></button><div id="row"><button id="share"></button><button id="again">다시</button></div><div id="lvs"></div><input id="link" readonly aria-label="도전장 주소"></div></div>
+ <div id="cal"><div id="sheet"><h2>화투 열두 달</h2><div id="mon"></div><button id="close">닫기</button></div></div>
+</main><i id="eye" style="position:fixed;left:50%;top:40%;width:6px;height:6px;z-index:99;pointer-events:none"></i>
+<script>
+{
+/* 카드 번호 = 달(0~11) * 4 + 줄(0~3). 줄 0: 광/열끗, 1: 띠, 2·3: 피 (8월 1=기러기, 11월 1=피, 12월 2=띠 3=쌍피) */
+const M=['솔','매화','벚꽃','흑싸리','난초','모란','홍싸리','공산','국화','단풍','오동','비'];
+const SETS={'홍단':[1,5,9],'청단':[21,33,37],'초단':[13,17,25],'고도리':[4,12,29],'삼광':[0,8,28]};
+/* ===== 판 설정 =====
+ kind: same 같은 그림 | month 같은 달 두 장 | set 족보 석 장 | four 한 달 넉 장
+ n: 묶음 수, miss: 헛손질 한도, peek: 먼저 보여 주는 초, swap: 틀리면 자리 바뀜, from: 쓰는 줄 */
+const LEVELS=[
+ {kind:'same',n:6,miss:9,from:[0],tip:'똑같은 그림 두 장을 찾으세요'},
+ {kind:'same',n:8,miss:11,from:[1,2],tip:'이번에는 띠와 피만 깔았습니다'},
+ {kind:'month',n:6,miss:8,from:[0,1],tip:'그림이 달라도 같은 달이면 짝입니다'},
+ {kind:'month',n:8,miss:10,from:[0,1,2,3],tip:'달이 헷갈리면 위의 달력을 누르세요'},
+ {kind:'month',n:8,miss:4,peek:5,from:[0,1,2,3],tip:'5초만 보여 드립니다. 외우세요'},
+ {kind:'month',n:8,miss:11,swap:1,from:[0,1,2,3],tip:'틀릴 때마다 고양이가 두 장을 바꿔 놓습니다'},
+ {kind:'month',n:10,miss:11,from:[2,3],only:10,tip:'껍데기만 스무 장. 눈 크게 뜨세요'},
+ {kind:'set',n:5,miss:10,tip:'석 장씩: 홍단, 청단, 초단, 고도리, 삼광'},
+ {kind:'four',n:5,miss:14,tip:'한 달 넉 장을 한 번에 다 뒤집으세요'},
+ {kind:'month',n:24,miss:28,from:[0,1,2,3],all:1,tip:'마흔여덟 장, 한 목 전부입니다'}
+];
+const N=LEVELS.length;
+const JUM=[['소식','기다리던 연락이 옵니다. 모르는 번호면 받지 마세요.'],['님','보고 싶은 사람이 생깁니다. 상대도 그런지는 다음 판에.'],['나들이','밖에 나가면 좋은 날. 편의점도 나들이입니다.'],['구설','말조심하세요. 특히 단톡방에서.'],['국수','잔칫집 국수 먹을 일이 있습니다. 봉투도 챙기세요.'],['기쁨','웃을 일이 생깁니다. 이유는 별것 아닙니다.'],['횡재','뜻밖의 것이 들어옵니다. 겨울 외투 주머니를 뒤져 보세요.'],['달밤','밤에 생각이 많아집니다. 그 생각은 아침에 하세요.'],['술','한잔하자는 사람이 있습니다. 두 잔째부터는 본인 책임.'],['근심','걱정이 하나 있겠습니다. 대개 안 일어나는 일입니다.'],['돈','돈이 들어옵니다. 나가는 돈 이야기는 점괘에 없습니다.'],['손님','누가 찾아옵니다. 택배일 수도 있습니다.']];
+let LINK='';
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),app=$('app');
+let lv=Math.min(N,Math.max(1,parseInt(q.get('stage'))||1));
+let rival=parseFloat(q.get('t'));rival=rival>0&&rival<6000?rival:0;const rivalLv=lv,rivalSeed=parseInt(q.get('s'))||0;
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem('hwatu-'+k);localStorage.setItem('hwatu-'+k,v)}catch(e){return null}};
+let mute=store('mute')==='1',best={};try{best=JSON.parse(store('best'))||{}}catch(e){}
+
+/* 소리: 화투장 내려치는 '착' */
+let ac;const ctx=()=>{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();return ac};
+const tone=(f,d,type='sine',g=.15,to=f,at=0)=>{if(mute)return;try{const a=ctx(),t=a.currentTime+at,o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}};
+const slap=(g=.5,at=0,hz=2600)=>{if(mute)return;try{const a=ctx(),n=a.sampleRate*.07|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=hz;f.Q.value=.7;v.gain.value=g;s.connect(f).connect(v).connect(a.destination);s.start(a.currentTime+at)}catch(e){}};
+const S={flip:()=>slap(.35,0,3400),hit:()=>{slap(1.1);slap(1.1,.09,1900);tone(140,.1,'triangle',.3,70,.09)},no:()=>tone(190,.18,'triangle',.14,120),win:()=>{[0,.1,.2].forEach((t,i)=>slap(1,t,1800+i*500));[392,494,587,784].forEach((f,i)=>tone(f,.25,'triangle',.13,f,.35+i*.1))},lose:()=>[330,262,196].forEach((f,i)=>tone(f,.3,'triangle',.14,f*.95,i*.17))};
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+
+const face=(el,id)=>{el.style.backgroundPosition=(id>>2)/11*100+'% '+(id&3)/3*100+'%'};
+const name=id=>{const m=(id>>2)+1,r=id&3;return m+'월 '+M[m-1]+(r===0?'':' '+(r+1))};
+let seed=1;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n).keys()];
+
+/* 패 돌리기: [카드 번호, 묶음 이름표] */
+function deal(L){
+ if(L.kind==='same')return shuffle(shuffle(range(12).flatMap(m=>[m*4+L.from[rnd()*L.from.length|0]])).slice(0,L.n).flatMap(c=>[[c,c],[c,c]]));
+ if(L.kind==='set')return shuffle(Object.entries(SETS).flatMap(([k,a])=>a.map(c=>[c,k])));
+ if(L.kind==='four')return shuffle(shuffle(range(12)).slice(0,L.n).flatMap(m=>range(4).map(r=>[m*4+r,m])));
+ if(L.all)return shuffle(range(48).map(c=>[c,c>>2]));
+ return shuffle(shuffle(range(L.only||12)).slice(0,L.n).flatMap(m=>shuffle([...L.from]).slice(0,2).map(r=>[m*4+r,m])));
+}
+let L,cs=[],open=[],busy=false,over='',miss=0,clock=0,last=0,run=false,mySeed=0,got=0,lastM=0,tm=[],cw=0,ch=0,W=0,H=0,cols=4;
+const need=()=>L.kind==='set'?3:L.kind==='four'?4:2;
+const later=(f,ms)=>tm.push(setTimeout(f,ms));
+function layout(){
+ W=app.clientWidth;H=app.clientHeight;const rv=$('rival').style.display==='block'?22:0,top=100+rv,tray=Math.min(92,H*.13),aw=Math.min(W-20,620),ah=H-top-tray-34,n=cs.length,g=n>30?4:7;
+ let bs=0;for(let c=3;c<=12;c++){const r=Math.ceil(n/c);if(n%c&&n<48)continue;const w=Math.min((aw-g*(c-1))/c,(ah-g*(r-1))/r*35/54,104);if(w>bs){bs=w;cols=c}}
+ cw=Math.floor(bs);ch=Math.round(cw*54/35);const rows=Math.ceil(n/cols),bw=cols*cw+(cols-1)*g,bh=rows*ch+(rows-1)*g;
+ Object.assign($('bd').style,{left:(W-bw)/2+'px',top:top+(ah-bh)/2+'px',width:bw+'px',height:bh+'px'});
+ L.g=g;L.ox=(W-bw)/2;L.oy=top+(ah-bh)/2;L.th=tray;cs.forEach(place)}
+function place(c){
+ c.el.style.width=cw+'px';c.el.style.height=ch+'px';
+ if(c.got){ // 먹은 패는 아래 담요 끝에 겹쳐 쌓는다
+  const k=Math.min(1,L.th/ch),per=need(),i=c.got-1,w=cw*k,gap=Math.min(w*.32,14),pw=w+gap*(per-1),step=Math.min(pw+8,(Math.min(W,640)-24-pw)/Math.max(1,L.n-1)),tot=pw+step*(L.n-1),x=(W-tot)/2+i*step+c.gi*gap;
+  c.el.style.transformOrigin='0 0';c.el.style.transform=`translate(${x-L.ox}px,${H-L.th-32-L.oy}px) scale(${k})`;c.el.style.zIndex=i*4+c.gi+1;return}
+ c.el.style.zIndex='';c.el.style.transformOrigin='0 0';c.el.style.transform=`translate(${c.pos%cols*(cw+L.g)}px,${(c.pos/cols|0)*(ch+L.g)}px)`}
+const hud=()=>{$('left').querySelector('b').textContent=Math.max(0,L.miss-miss);$('left').className=L.miss-miss<4?'low':''};
+const shout=t=>{const s=$('say');s.textContent=t;s.className='han';void s.offsetWidth;s.className='han on'};
+function start(n,sd){
+ tm.forEach(clearTimeout);tm=[];lv=n;L={...LEVELS[n-1]};mySeed=sd||(Math.random()*999999|0)+1;seed=mySeed*7919;for(let i=0;i<5;i++)rnd();
+ open=[];busy=false;over='';miss=got=clock=0;run=false;$('ov').className='';$('link').style.display='none';$('bd').innerHTML='';
+ cs=deal(L).map(([id,key],pos)=>{const el=document.createElement('button');el.className='c';el.innerHTML='<span><i class="b"></i><i class="f"></i></span>';face(el.querySelector('.f'),id);const c={id,key,pos,el,got:0};el.setAttribute('aria-label',pos+1+'번째 엎어진 화투');el.onclick=()=>flip(c);$('bd').append(el);return c});
+ $('ttl').textContent=n+'판';$('tip').textContent=L.tip;const rv=rival&&n===rivalLv&&mySeed===rivalSeed;$('rival').style.display=rv?'block':'none';$('rival').textContent=`친구 기록 ${rival.toFixed(1)}초, 똑같은 패입니다`;
+ hud();layout();
+ if(L.peek){busy=true;later(()=>cs.forEach(c=>c.el.classList.add('up')),300);later(()=>{cs.forEach(c=>c.el.classList.remove('up'));S.flip();busy=false;$('tip').textContent='자, 이제 찾으세요'},300+L.peek*1000)}
+}
+function flip(c){
+ if(busy||over||c.got||open.includes(c)||$('cal').className)return;if(!run){run=true;last=performance.now()}
+ c.el.classList.add('up');c.el.setAttribute('aria-label',name(c.id));open.push(c);S.flip();
+ if(open.length<2)return;
+ if(open.some(o=>o.key!==open[0].key)){ // 헛손질
+  busy=true;miss++;hud();const o=open;open=[];later(()=>{o.forEach(x=>x.el.classList.add('no'));S.no();buzz(30)},330);
+  later(()=>{o.forEach(x=>{x.el.classList.remove('up','no');x.el.setAttribute('aria-label',x.pos+1+'번째 엎어진 화투')});if(miss>=L.miss){end('lose');return}
+   if(L.swap)cat();else busy=false},cs.length>30?800:950);return}
+ if(open.length<need()){if(L.kind==='set')$('tip').textContent=c.key+'! 한 장 더';else if(L.kind==='four')$('tip').textContent=`${(c.id>>2)+1}월 ${M[c.id>>2]}, ${need()-open.length}장 더`;return}
+ const o=open;open=[];got++;const mine=got;lastM=c.id>>2;busy=true;
+ later(()=>{o.forEach((x,i)=>{x.el.classList.add('hit');x.got=mine;x.gi=i});S.hit();buzz(15);
+  if(L.kind==='set')shout(c.key+'!');else if(L.kind==='four')shout(`${lastM+1}월 싹쓸이`);
+  $('tip').textContent=L.kind==='set'?c.key+' 석 장 모았습니다':`${lastM+1}월 ${M[lastM]}`;busy=false},260);
+ later(()=>{o.forEach(x=>{x.el.classList.add('got');place(x)});if(mine===L.n)later(()=>end('win'),500)},620)}
+/* 6판: 고양이가 엎어진 두 장의 자리를 바꾼다 */
+function cat(){const a=cs.filter(c=>!c.got);if(a.length<3){busy=false;return}const i=Math.random()*a.length|0;let j=Math.random()*(a.length-1)|0;if(j>=i)j++;[a[i].pos,a[j].pos]=[a[j].pos,a[i].pos];[a[i],a[j]].forEach(c=>{c.el.style.zIndex=5;place(c)});$('tip').textContent='고양이가 지나갔습니다. 잘 보셨죠?';slap(.4,0,900);later(()=>{busy=false},420)}
+const sec=()=>Math.max(.1,Math.round(clock/100)/10);
+function end(w){
+ over=w;run=false;const t=sec(),old=best[lv],rv=rival&&lv===rivalLv&&mySeed===rivalSeed;
+ if(w==='win'){if(!old||t<old){best[lv]=t;store('best',JSON.stringify(best))}S.win();buzz([20,40,20]);
+  $('st').textContent=lv===N?'한 목 다 먹었습니다':lv+'판, 싹 쓸었습니다';
+  $('rec').textContent=`${t.toFixed(1)}초, 헛손질 ${miss}번. `+(rv?(t<rival?`친구를 ${(rival-t).toFixed(1)}초 이겼어요`:t===rival?'친구와 비겼어요':`친구보다 ${(t-rival).toFixed(1)}초 늦었어요`):!old?'첫 기록이에요':t<old?`${(old-t).toFixed(1)}초 줄였어요`:`최고 기록 ${old.toFixed(1)}초`);
+  face($('jf'),lastM*4);$('jm').textContent=`오늘의 화투점 · ${lastM+1}월 ${M[lastM]}`;$('jt').textContent=JUM[lastM][0];$('jp').textContent=JUM[lastM][1];
+  $('next').textContent=lv<N?'다음 판':'1판부터 다시';$('share').textContent='도전장 보내기'}
+ else{S.lose();buzz([60,40,60]);const r=L.n-got,c=cs.find(x=>!x.got);
+  $('st').textContent='판이 엎어졌습니다';$('rec').textContent=`헛손질 ${L.miss}번을 다 썼어요. 남은 묶음 ${r}개.`;
+  face($('jf'),c.id);$('jm').textContent='못 찾은 패';$('jt').textContent=L.kind==='set'?c.key:`${(c.id>>2)+1}월 ${M[c.id>>2]}`;$('jp').textContent=r===1?'딱 하나 남았는데요. 한 판만 더 하시죠.':'처음 몇 장은 짝 찾기보다 자리 외우기에 쓰세요.';
+  $('next').textContent='다시 깔기';$('share').textContent='친구에게 시키기'}
+ $('again').style.display=w==='win'?'':'none';const top=Math.max(0,...Object.keys(best).map(Number));
+ $('lvs').innerHTML='';for(let i=1;i<=N;i++){const b=document.createElement('button');b.textContent=i;b.className=best[i]?'w':'';b.disabled=i>top+1;b.setAttribute('aria-label',i+'판');b.onclick=()=>start(i);$('lvs').append(b)}
+ $('ov').className='on'}
+$('next').onclick=()=>over==='win'?start(lv<N?lv+1:1):start(lv);$('again').onclick=()=>start(lv);
+/* 도전장: 같은 패(씨앗 s)를 그대로 보낸다 */
+$('share').onclick=async()=>{const u=new URL(LINK||location.href.split(/[?#]/)[0]);u.searchParams.set('stage',lv);u.searchParams.set('s',mySeed);if(over==='win')u.searchParams.set('t',sec().toFixed(1));
+ const text=over==='win'?`화투 그림짝 맞추기 ${lv}판, ${sec().toFixed(1)}초에 싹 쓸었다. 오늘 점괘는 '${JUM[lastM][0]}'. 똑같은 패 보낸다`:`화투 그림짝 맞추기 ${lv}판, 나는 판을 엎었다. 똑같은 패로 네가 해 봐`,url=u.href;
+ if(navigator.share)try{await navigator.share({title:'화투 그림짝 맞추기',text,url});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사했어요'}catch(e){const l=$('link');l.value=url;l.style.display='block';l.focus();l.select()}};
+/* 열두 달 달력: 보는 동안 시계가 멈춘다 */
+$('mon').innerHTML=M.map((m,i)=>`<div><span class="f" style="background-position:${i/11*100}% 0"></span>${i+1}월<br>${m}</div>`).join('');
+let was=false;$('calb').onclick=()=>{if(over)return;was=run;run=false;$('cal').className='on'};
+const shut=()=>{$('cal').className='';if(was){run=true;last=performance.now()}was=false};$('close').onclick=shut;$('cal').onclick=e=>{if(e.target===$('cal'))shut()};
+const icon=()=>$('snd').innerHTML=`<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v6h4l6 5V5L7 10z" fill="currentColor"/>${mute?'<path d="M18 10l6 6M24 10l-6 6"/>':'<path d="M17 10q3 3 0 6M20 6q6 7 0 14"/>'}</svg>`;
+$('snd').onclick=()=>{mute=!mute;store('mute',mute?'1':'0');icon();if(!mute)S.hit()};icon();
+/* 시계는 화면이 실제로 보일 때만 간다 (다른 창, 화면을 덮은 광고) */
+let seen=true;try{let ok=false;new IntersectionObserver(a=>{const v=a[a.length-1].isVisible;if(v){ok=true;seen=true}else if(ok)seen=false},{threshold:[1],trackVisibility:true,delay:100}).observe($('eye'))}catch(e){}
+setInterval(()=>{const t=performance.now();if(run&&seen&&!document.hidden)clock+=Math.min(500,t-last);last=t},100);
+addEventListener('resize',layout);addEventListener('contextmenu',e=>e.preventDefault());
+start(lv,rivalSeed);
+if(location.hostname.endsWith('github.io'))fetch('links.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{LINK=j['1']||''}).catch(()=>{});
+if(location.hostname==='localhost')window.__h={get cs(){return cs},get L(){return L},get over(){return over},get miss(){return miss},get busy(){return busy},start,LEVELS,get lv(){return lv}};
+}
+</script>
+</body>
+</html>
