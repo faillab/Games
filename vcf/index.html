@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>전번통 | VCF 변환기</title><meta name="description" content="연락처 VCF 파일을 엑셀, CSV로 바꾸고 엑셀을 VCF로 바꾸는 무료 변환기. 파일은 서버로 보내지 않습니다."></head><body style="margin:0;padding:0 12px;max-width:760px;margin:0 auto">
+<div id="jbt">
+<style>
+#jbt{--y:#ffd21f;--k:#1b1a17;--g:#6b675c;--l:#e3dfd0;font:16px/1.5 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--k);background:#fff;border:2px solid var(--k);word-break:keep-all;text-align:left;margin:20px 0}
+#jbt *{box-sizing:border-box}
+#jbt button,#jbt select,#jbt input{font:inherit;color:inherit}
+#jbt button{cursor:pointer}
+#jbt button:focus-visible,#jbt label:focus-within,#jbt a:focus-visible{outline:3px solid #1257c9;outline-offset:2px}
+#jbt .in{display:block;background:var(--y);padding:26px 18px;text-align:center;cursor:pointer;margin:0}
+#jbt .in.over{background:#ffe680}
+#jbt .in b{display:block;font-size:23px;line-height:1.3}
+#jbt .in span{display:block;margin-top:4px}
+#jbt .in input{position:absolute;opacity:0;width:1px;height:1px}
+#jbt .in .go{display:inline-block;background:var(--k);color:#fff;font-size:18px;font-weight:700;padding:12px 26px;margin-top:14px}
+#jbt .say{padding:12px 16px;border-top:2px solid var(--k);margin:0}
+#jbt .say:empty{display:none}#jbt .bad{color:#b3160c;font-weight:700}
+#jbt .work{display:none}#jbt.on .work{display:block}
+#jbt .opt{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 16px 12px}
+#jbt .opt label{display:flex;align-items:center;gap:6px;min-height:32px;margin:0}#jbt .opt input{width:18px;height:18px;margin:0}
+#jbt .tw{overflow:auto;max-height:340px;border-top:1px solid var(--l);border-bottom:1px solid var(--l)}
+#jbt table{border-collapse:collapse;width:max-content;min-width:100%;margin:0;font-size:15px}
+#jbt th,#jbt td{border:0;border-bottom:1px solid var(--l);padding:7px 10px;text-align:left;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;background:#fff}
+#jbt th{position:sticky;top:0;background:#f6f3e8;z-index:1}
+#jbt td:focus{outline:2px solid #1257c9;outline-offset:-2px;text-overflow:clip}
+#jbt .x{border:0;background:none;color:var(--g);padding:2px 8px;font-size:17px}
+#jbt .more{color:var(--g);font-size:15px;padding:8px 16px 0;margin:0}
+#jbt .out{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px}
+#jbt .out button{border:2px solid var(--k);background:#fff;padding:11px 6px;font-weight:700;font-size:17px;min-height:64px;line-height:1.25}
+#jbt .out button:hover{background:var(--y)}#jbt .out small{display:block;font-weight:400;font-size:14px}
+#jbt .foot{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:2px solid var(--k);background:#f6f3e8}
+#jbt .foot a,#jbt .foot button{flex:1 1 150px;text-align:center;border:1px solid var(--k);background:#fff;color:var(--k);padding:10px;text-decoration:none;min-height:46px}
+@media(max-width:480px){#jbt .out{grid-template-columns:1fr}#jbt .out button{min-height:52px}}
+</style>
+<label class="in"><b>연락처 파일을 여기에 넣으세요</b><span>VCF, 엑셀(XLSX), CSV. 여러 개를 한꺼번에 넣어도 됩니다</span><span class="go">파일 고르기</span><input type="file" multiple aria-label="연락처 파일 고르기"></label>
+<p class="say" role="status"></p>
+<div class="work">
+<div class="opt"><label><input type="checkbox" class="dd" checked>똑같은 사람 합치기</label><label><input type="checkbox" class="fmt" checked>전화번호에 줄(-) 넣기</label></div>
+<div class="tw"><table><thead></thead><tbody></tbody></table></div><p class="more"></p>
+<div class="out"><button type="button" class="ox">엑셀로 받기<small>.xlsx</small></button><button type="button" class="oc">CSV로 받기<small>.csv, 한글 안 깨짐</small></button><button type="button" class="ov">연락처로 받기<small>.vcf, 폰에 넣는 파일</small></button></div>
+<div class="opt"><label>VCF 버전 <select class="ver"><option value="3">3.0 (아이폰, 요즘 갤럭시)</option><option value="2">2.1 (오래된 폰)</option></select></label><label><button type="button" class="x clr">처음부터 다시</button></label></div>
+</div>
+<div class="foot"><button type="button" class="sh">친구에게 보내기</button><a href="https://rankingsnfacts.blogspot.com/2026/12/blog-post_25.html" target="_blank" rel="noopener">오늘의 화투점, 석장점</a><a href="https://rankingsnfacts.blogspot.com/2026/12/vtt-to-srt-txt-converter.html" target="_blank" rel="noopener">자막 변환기</a></div>
+<script>
+(function(){
+var R=document.getElementById('jbt'),$=function(s){return R.querySelector(s)},all=[],view=[],MAXR=200;
+var hangul=/[\uac00-\ud7a3]/;
+/* ---------- 글자 읽기 ---------- */
+function text(buf){var u=new Uint8Array(buf);if(u[0]===255&&u[1]===254)return new TextDecoder('utf-16le').decode(u);if(u[0]===254&&u[1]===255)return new TextDecoder('utf-16be').decode(u);
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(u).replace(/^\ufeff/,'')}catch(e){return new TextDecoder('euc-kr').decode(u)}}
+function qp(s,cs){var b=[],i=0;while(i<s.length){if(s[i]==='='&&/^[0-9A-Fa-f]{2}$/.test(s.substr(i+1,2))){b.push(parseInt(s.substr(i+1,2),16));i+=3}else{var c=s.charCodeAt(i);if(c<128)b.push(c);else{var e=new TextEncoder().encode(s[i]);for(var k=0;k<e.length;k++)b.push(e[k])}i++}}
+ var u=new Uint8Array(b);if(cs&&!/utf-?8/i.test(cs))try{return new TextDecoder(cs).decode(u)}catch(e){}return text(u.buffer)}
+function un(s){return s.replace(/\\([nN,;:\\])/g,function(_,c){return c==='n'||c==='N'?'\n':c}).trim()}
+function split(s){var o=[],c='',i=0;for(;i<s.length;i++){if(s[i]==='\\'&&i+1<s.length){c+=s[i]+s[++i]}else if(s[i]===';'){o.push(c);c=''}else c+=s[i]}o.push(c);return o.map(un)}
+function blank(){return{name:'',tel:[],mail:[],org:'',title:'',adr:'',bday:'',note:'',photo:null,url:''}}
+/* ---------- VCF 읽기 ---------- */
+function readVcf(t){var L=t.replace(/\r\n?/g,'\n').split('\n'),out=[],cur=null,i=0,depth=0;
+ while(i<L.length){var s=L[i++];if(!s.trim())continue;
+  var head=s.slice(0,s.indexOf(':')<0?s.length:s.indexOf(':'));
+  if(/QUOTED-PRINTABLE/i.test(head)){while(/=$/.test(s)&&i<L.length)s=s.slice(0,-1)+L[i++].replace(/^[ \t]+(?==)/,'')}
+  else while(i<L.length&&/^[ \t]/.test(L[i])&&L[i].trim())s+=L[i++].slice(1);
+  if(/^PHOTO/i.test(head.replace(/^[^.;:]+\./,''))&&/BASE64/i.test(head))while(i<L.length&&/^[A-Za-z0-9+\/=]+$/.test(L[i].trim()))s+=L[i++].trim();
+  var p=-1,qt=false;for(var a=0;a<s.length;a++){if(s[a]==='"')qt=!qt;else if(s[a]===':'&&!qt){p=a;break}}if(p<0)continue;
+  var h=s.slice(0,p).split(';'),v=s.slice(p+1),k=h[0].replace(/^[^.]+\./,'').toUpperCase(),ps=h.slice(1).join(';').toUpperCase();
+  if(k==='BEGIN'){if(cur)depth++;else cur=blank();continue}if(k==='END'){if(depth){depth--;continue}if(cur){fin(cur);out.push(cur);cur=null}continue}if(!cur||depth)continue;
+  if(/QUOTED-PRINTABLE/.test(ps)){var m=/CHARSET=([^;]+)/.exec(ps);v=qp(v,m&&m[1])}
+  if(k==='FN')cur.fn=un(v);else if(k==='N')cur.n=split(v);
+  else if(k==='TEL'){var tv=un(v).replace(/^tel:/i,'');if(tv)cur.tel.push({v:tv,t:/FAX/.test(ps)?'FAX':/CELL|MOBILE|IPHONE/.test(ps)?'CELL':/WORK/.test(ps)?'WORK':/HOME/.test(ps)?'HOME':'CELL'})}
+  else if(k==='EMAIL'){if(un(v))cur.mail.push(un(v))}
+  else if(k==='ORG')cur.org=split(v).filter(Boolean).join(' ');else if(k==='TITLE')cur.title=un(v);
+  else if(k==='ADR'){if(!cur.adr){var d=split(v);cur.adr=(hangul.test(v)?[d[5],d[4],d[3],d[2],d[1],d[0],d[6]]:[d[0],d[1],d[2],d[3],d[4],d[5],d[6]]).filter(Boolean).join(' ')}}
+  else if(k==='BDAY')cur.bday=un(v).replace(/^(\d{4})(\d\d)(\d\d)(T.*)?$/,'$1-$2-$3').replace(/T.*$/,'');
+  else if(k==='NOTE')cur.note=un(v);else if(k==='URL')cur.url=cur.url||un(v);
+  else if(k==='PHOTO'&&!cur.photo){var b=v.replace(/\s/g,''),du=/^data:image\/(\w+);base64,(.+)$/i.exec(b);if(du)cur.photo={t:du[1].toUpperCase(),d:du[2]};else if(/BASE64|ENCODING=B/.test(ps))cur.photo={t:/PNG/.test(ps)?'PNG':/GIF/.test(ps)?'GIF':'JPEG',d:b}}
+ }return out}
+function fin(c){var n=c.n||[],f=n[0]||'',g=n[1]||'',mid=n[2]||'';
+ if(f&&g&&hangul.test(f+g))c.name=f+g;else c.name=c.fn||[g,mid,f].filter(Boolean).join(' ')||c.org||'';delete c.fn;delete c.n}
+/* ---------- CSV, 엑셀 읽기 ---------- */
+function csv(t){var f=t.split('\n')[0],d=[',','\t',';'].sort(function(a,b){return f.split(b).length-f.split(a).length})[0],o=[],r=[],c='',q=false;
+ for(var i=0;i<t.length;i++){var x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"'&&!c)q=true;else if(x===d){r.push(c);c=''}else if(x==='\n'||x==='\r'){if(x==='\r'&&t[i+1]==='\n')i++;r.push(c);o.push(r);r=[];c=''}else c+=x}
+ if(c||r.length){r.push(c);o.push(r)}return o.filter(function(r){return r.some(function(v){return v.trim()})})}
+async function unzip(buf){var u=new Uint8Array(buf),v=new DataView(buf),e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('zip');var n=v.getUint16(e+10,true),p=v.getUint32(e+16,true),F={};
+ for(var i=0;i<n;i++){var m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));
+  F[name]={m:m,s:lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),n:cs};p+=46+nl+xl+cl}
+ return{names:Object.keys(F),get:async function(k){var f=F[k];if(!f)return null;var b=u.slice(f.s,f.s+f.n);if(f.m===8)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());return new TextDecoder().decode(b)}}}
+async function xlsx(buf){var z=await unzip(buf),px=function(s){return new DOMParser().parseFromString(s,'application/xml')},ss=[],s=await z.get('xl/sharedStrings.xml');
+ var tx=function(n){return[].filter.call(n.getElementsByTagName('t'),function(t){return t.parentNode.nodeName!=='rPh'}).map(function(t){return t.textContent}).join('')};
+ if(s)ss=[].map.call(px(s).getElementsByTagName('si'),tx);
+ var sh=z.names.filter(function(n){return/^xl\/worksheets\/sheet\d+\.xml$/.test(n)}).sort(function(a,b){return a.match(/(\d+)\.xml/)[1]-b.match(/(\d+)\.xml/)[1]});
+ for(var i=0;i<sh.length;i++){var o=[].map.call(px(await z.get(sh[i])).getElementsByTagName('row'),function(r){var a=[],nx=0;[].forEach.call(r.getElementsByTagName('c'),function(c){var ref=(c.getAttribute('r')||'').replace(/\d/g,''),k=ref?0:nx+1;for(var j=0;j<ref.length;j++)k=k*26+ref.charCodeAt(j)-64;nx=k;
+   var ty=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];v=v?v.textContent:'';if(ty==='s')v=ss[+v]||'';else if(ty==='inlineStr')v=tx(c);else if(/e/i.test(v)&&!isNaN(v))v=String(Number(v));a[k-1]=v});for(var j=0;j<a.length;j++)a[j]=a[j]||'';return a}).filter(function(r){return r.some(function(v){return v.trim()})});if(o.length)return o}
+ return[]}
+function role(h){h=h.trim().toLowerCase().replace(/\s+/g,' ');if(!h||/label|type$|yomi|phonetic|발음|요미/.test(h))return'';
+ if(/^(성|last name|family name|surname)$/.test(h))return'fam';if(/^(first name|given name|이름\(성 제외\))$/.test(h))return'giv';if(/^(middle name|additional name|중간 이름)$/.test(h))return'mid';
+ if(/organization.*title|job title|^title$|직함|직책|직급|직위/.test(h))return'title';if(/organization.*name|^organization|company|회사|소속|직장$|상호|업체/.test(h))return'org';
+ if(/mail|메일/.test(h))return'mail';if(/fax|팩스/.test(h))return'fax';if(/phone|mobile|^tel|cell|전화|휴대|핸드폰|연락처|폰/.test(h))return'tel';if(h==='번호')return'num';
+ if(/^(name|full name|display name|이름|성명|성함|고객명|거래처명|표시 이름)$/.test(h))return'name';
+ if(/address.*formatted|^address$|주소|street/.test(h))return'adr';if(/birth|생일|생년/.test(h))return'bday';if(/note|memo|메모|비고/.test(h))return'note';if(/website|홈페이지|^url$/.test(h))return'url';return''}
+function zero(s){var d=s.replace(/\s/g,'');return/^1[016789]\d{7,8}$/.test(d)?'0'+d:/^82\d{9,10}$/.test(d)?'+'+d:s}
+function rows(g){if(!g.length)return[];var H=g[0].map(role),body=g.slice(1);
+ if(!H.some(function(r){return r==='tel'||r==='mail'||r==='num'})){ /* 머리줄이 없으면 내용으로 짐작 */
+  var w=Math.max.apply(0,g.map(function(r){return r.length})),nm=false,any=false,G=[];for(var c=0;c<w;c++){var V=g.map(function(r){return(r[c]||'').trim()}).filter(Boolean),ph=V.filter(function(v){return/^[+\d][\d\s().-]{7,}$/.test(v)}).length,em=V.filter(function(v){return/@/.test(v)}).length,nu=V.filter(function(v){return/^\d+$/.test(v)}).length;
+   if(V.length&&em>V.length*.5){G[c]='mail';any=true}else if(V.length&&ph>V.length*.5){G[c]='tel';any=true}else if(!nm&&V.length&&nu<V.length*.5){G[c]='name';nm=true}else G[c]=''}
+  if(!any)return[];var h0=g[0].some(function(v,i){return G[i]==='tel'&&/\d{4}/.test(v)||G[i]==='mail'&&/@/.test(v)});if(!h0)G=G.map(function(r,i){return H[i]||r});H=G;body=h0?g:g.slice(1)}
+ /* 아웃룩식 '성', '이름' 두 칸 */
+ var hasFam=H.indexOf('fam')>=0;
+ return body.map(function(r){var c=blank(),f='',v2='',mid='';H.forEach(function(k,i){var v=(r[i]||'').trim();if(!v||!k)return;
+   if(k==='num'){if(v.replace(/\D/g,'').length>7)c.tel.push({v:zero(v),t:'CELL'})}
+   else if(k==='tel'||k==='fax')v.split(/\s*:::\s*|\s*[\/\n]\s*/).forEach(function(x){if(x)c.tel.push({v:zero(x),t:k==='fax'?'FAX':'CELL'})});
+   else if(k==='mail')v.split(/\s*:::\s*|[;\s]+/).forEach(function(x){if(x)c.mail.push(x)});
+   else if(k==='fam')f=v;else if(k==='giv'||(k==='name'&&hasFam))v2=v;else if(k==='mid')mid=v;else if(!c[k])c[k]=v});
+  if(f||v2)c.name=c.name||(hangul.test(f+v2)?f+v2:[v2,mid,f].filter(Boolean).join(' '));if(!c.name)c.name=c.org;return c}).filter(function(c){return c.name||c.tel.length||c.mail.length})}
+/* ---------- 다듬기 ---------- */
+function digits(s){var d=s.replace(/[^\d+]/g,'');return d.replace(/^\+82\(?0?/,'0').replace(/^\+/,'')}
+function dash(s){if(/[a-z,;*#]/i.test(s))return s;var intl=/^\s*\+(?!82)/.test(s);if(intl)return s.trim();var d=digits(s);
+ if(/^02\d{7,8}$/.test(d))return d.replace(/^(02)(\d{3,4})(\d{4})$/,'$1-$2-$3');if(/^0(50\d)\d{7,8}$/.test(d))return d.replace(/^(050\d)(\d{3,4})(\d{4})$/,'$1-$2-$3');
+ if(/^0\d{9,10}$/.test(d))return d.replace(/^(0\d\d)(\d{3,4})(\d{4})$/,'$1-$2-$3');if(/^1[5-9]\d{6}$/.test(d))return d.replace(/^(\d{4})(\d{4})$/,'$1-$2');return s.trim()}
+function refine(){var out=[],dup=0,seen={};
+ all.forEach(function(o){if(o.del)return;var c=Object.assign({},o,{src:o,tel:o.tel.map(function(t){return{v:$('.fmt').checked?dash(t.v):t.v,t:t.t}}),mail:o.mail.slice()});
+  if($('.dd').checked){var nk=c.name.replace(/\s/g,'').toLowerCase(),ks=c.tel.map(function(t){return nk+'|'+digits(t.v)}).concat(c.mail.map(function(m){return nk+'|'+m.toLowerCase()}));if(!ks.length)ks=[nk+'|'+[c.org,c.adr,c.note].join('|')];
+   var hit=null;ks.forEach(function(k){hit=hit||seen[k]});
+   if(hit){dup++;(hit.srcs=hit.srcs||[hit.src]).push(o);c.tel.forEach(function(t){if(!hit.tel.some(function(h){return digits(h.v)===digits(t.v)}))hit.tel.push(t)});c.mail.forEach(function(m){if(!hit.mail.some(function(h){return h.toLowerCase()===m.toLowerCase()}))hit.mail.push(m)});
+    ['org','title','adr','bday','photo','url'].forEach(function(k){if(!hit[k])hit[k]=c[k]});if(c.note&&hit.note.indexOf(c.note)<0)hit.note=hit.note?hit.note+'\n'+c.note:c.note;ks.forEach(function(k){seen[k]=hit});return}
+   ks.forEach(function(k){seen[k]=c})}
+  out.push(c)});view=out;return dup}
+function grid(){var T=Math.max(1,Math.max.apply(0,view.map(function(c){return c.tel.length}).concat(0))),E=Math.max(1,Math.max.apply(0,view.map(function(c){return c.mail.length}).concat(0))),H=['이름'],i;
+ for(i=0;i<T;i++)H.push('전화'+(i+1));for(i=0;i<E;i++)H.push('이메일'+(E>1?i+1:''));H.push('회사','직함','주소','생일','메모');
+ return{H:H,T:T,E:E,B:view.map(function(c){var r=[c.name],i;for(i=0;i<T;i++)r.push(c.tel[i]?c.tel[i].v:'');for(i=0;i<E;i++)r.push(c.mail[i]||'');return r.concat([c.org,c.title,c.adr,c.bday,c.note])})}}
+function show(extra){var dup=refine(),g=grid(),th=$('thead'),tb=$('tbody');th.textContent='';tb.textContent='';R.className=view.length?'on':'';
+ var tr=document.createElement('tr');g.H.concat('').forEach(function(h){var e=document.createElement('th');e.textContent=h;tr.appendChild(e)});th.appendChild(tr);
+ view.slice(0,MAXR).forEach(function(c,ri){var tr=document.createElement('tr');g.B[ri].forEach(function(v,ci){var e=document.createElement('td');e.textContent=v;e.contentEditable='true';e.spellcheck=false;
+   e.onblur=function(){var n=e.textContent.trim();if(n!==v.trim()){edit(c,ci,n,g);v=n}};e.onkeydown=function(k){if(k.key==='Enter'){k.preventDefault();e.blur()}};tr.appendChild(e)});
+  var x=document.createElement('td'),b=document.createElement('button');b.type='button';b.className='x';b.textContent='빼기';b.setAttribute('aria-label',(c.name||'이 사람')+' 빼기');b.onclick=function(){(c.srcs||[c.src]).forEach(function(s){s.del=true});show()};x.appendChild(b);tr.appendChild(x);tb.appendChild(tr)});
+ $('.more').textContent=view.length>MAXR?'화면에는 '+MAXR+'명까지만 보입니다. 받는 파일에는 '+view.length.toLocaleString()+'명이 다 들어갑니다.':'칸을 누르면 바로 고칠 수 있습니다.';
+ say(view.length?view.length.toLocaleString()+'명을 읽었습니다.'+(dup?' 똑같은 사람 '+dup+'건은 합쳤습니다.':'')+(extra||''):extra||'',!view.length)}
+/* 고친 값은 원본에 적어 두어야 옵션을 바꿔도 남는다 */
+function edit(c,ci,n,g){var s=c.src;if(c.srcs){Object.assign(s,{tel:c.tel.slice(),mail:c.mail.slice(),org:c.org,title:c.title,adr:c.adr,bday:c.bday,note:c.note,photo:c.photo,url:c.url});c.srcs.slice(1).forEach(function(o){o.del=true});c.srcs=null}
+ [c,s].forEach(function(o){if(ci===0)o.name=n;else if(ci<=g.T){var i=ci-1;if(o!==s||s.tel!==c.tel){var a=o.tel.slice();if(n)a[Math.min(i,a.length)]={v:n,t:a[i]?a[i].t:'CELL'};else a.splice(i,1);o.tel=a}}else if(ci<=g.T+g.E){var j=ci-1-g.T,m=o.mail.slice();if(n)m[Math.min(j,m.length)]=n;else m.splice(j,1);o.mail=m}else o[['org','title','adr','bday','note'][ci-1-g.T-g.E]]=n})}
+function say(t,bad){var e=$('.say');e.textContent=t;e.className='say'+(bad?' bad':'')}
+/* ---------- 파일 만들기 ---------- */
+function save(parts,name,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},60000);say(name+' 파일로 '+view.length.toLocaleString()+'명을 저장했습니다. 받은 파일(다운로드) 폴더를 보세요.')}
+function crc(u){var t=crc.t;if(!t){t=crc.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xedb88320^c>>>1:c>>>1;t[n]=c>>>0}}var r=-1;for(var i=0;i<u.length;i++)r=t[(r^u[i])&255]^r>>>8;return(r^-1)>>>0}
+function zip(F){var o=[],cd=[],off=0,en=new TextEncoder();F.forEach(function(f){var n=en.encode(f[0]),d=en.encode(f[1]),c=crc(d),h=new DataView(new ArrayBuffer(30)),k=new DataView(new ArrayBuffer(46));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,2048,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+  k.setUint32(0,0x02014b50,true);k.setUint16(4,20,true);k.setUint16(6,20,true);k.setUint16(8,2048,true);k.setUint16(14,33,true);k.setUint32(16,c,true);k.setUint32(20,d.length,true);k.setUint32(24,d.length,true);k.setUint16(28,n.length,true);k.setUint32(42,off,true);
+  o.push(h.buffer,n,d);cd.push(k.buffer,n);off+=30+n.length+d.length});var sz=cd.reduce(function(a,b){return a+(b.byteLength)},0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,F.length,true);e.setUint16(10,F.length,true);e.setUint32(12,sz,true);e.setUint32(16,off,true);return o.concat(cd,[e.buffer])}
+function xe(s){return String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function col(i){var s='';for(i++;i;i=(i-1)/26|0)s=String.fromCharCode(65+(i-1)%26)+s;return s}
+function toXlsx(){var g=grid(),X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',N='http://schemas.openxmlformats.org/',rw=[g.H].concat(g.B).map(function(r,i){return'<row r="'+(i+1)+'">'+r.map(function(v,j){return v?'<c r="'+col(j)+(i+1)+'" t="inlineStr" s="'+(i?1:2)+'"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>':''}).join('')+'</row>'}).join('');
+ return zip([['[Content_Types].xml',X+'<Types xmlns="'+N+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+ ['_rels/.rels',X+'<Relationships xmlns="'+N+'package/2006/relationships"><Relationship Id="rId1" Type="'+N+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+ ['xl/workbook.xml',X+'<workbook xmlns="'+N+'spreadsheetml/2006/main" xmlns:r="'+N+'officeDocument/2006/relationships"><sheets><sheet name="연락처" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+ ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="'+N+'package/2006/relationships"><Relationship Id="rId1" Type="'+N+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+N+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+ ['xl/styles.xml',X+'<styleSheet xmlns="'+N+'spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+ ['xl/worksheets/sheet1.xml',X+'<worksheet xmlns="'+N+'spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+g.H.map(function(h,i){return'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(/주소|메모|이메일/.test(h)?28:16)+'" customWidth="1"/>'}).join('')+'</cols><sheetData>'+rw+'</sheetData></worksheet>']])}
+function toCsv(){var g=grid();return['\ufeff'+[g.H].concat(g.B).map(function(r){return r.map(function(v){return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\r\n')+'\r\n']}
+function toVcf(){var v2=$('.ver').value==='2',en=new TextEncoder(),es=function(s){return s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,')};
+ var fold=function(s){var o='',n=0;Array.from(s).forEach(function(ch){var l=en.encode(ch).length;if(n+l>74){o+='\r\n ';n=1}o+=ch;n+=l});return o};
+ var q=function(s){var o='',n=0;en.encode(s).forEach(function(b){var t=b>32&&b<127&&b!==61||b===32?String.fromCharCode(b):'='+('0'+b.toString(16)).slice(-2).toUpperCase();if(n+t.length>60){o+='=\r\n';n=0}o+=t;n+=t.length});return o};
+ var line=function(k,parts){var need=parts.some(function(p){return/[^\x20-\x7e]/.test(p)});if(!v2)return fold(k+':'+parts.map(es).join(';'));var val=parts.map(function(p){return p.replace(/\\/g,'\\\\').replace(/;/g,'\\;')}).join(';');return need?k+';CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:'+q(val):k+':'+val};
+ return[view.map(function(c){var L=['BEGIN:VCARD','VERSION:'+(v2?'2.1':'3.0')],nm=c.name||(c.tel[0]&&c.tel[0].v)||c.mail[0]||'이름 없음';L.push(line('N',[nm,'','','','']),line('FN',[nm]));
+  c.tel.forEach(function(t){L.push('TEL;'+(v2?'':'TYPE=')+(t.t||'CELL')+':'+t.v.replace(/[\r\n]/g,' '))});c.mail.forEach(function(m){L.push('EMAIL;'+(v2?'':'TYPE=')+'INTERNET:'+m)});
+  if(c.org)L.push(line('ORG',[c.org]));if(c.title)L.push(line('TITLE',[c.title]));if(c.adr)L.push(line('ADR;'+(v2?'':'TYPE=')+'HOME',['','',c.adr,'','','','']));if(c.bday)L.push(line('BDAY',[c.bday]));if(c.url)L.push('URL:'+c.url);if(c.note)L.push(line('NOTE',[c.note]));
+  if(c.photo){var w=(c.photo.d.match(/.{1,72}/g)||[]).join('\r\n ');L.push(v2?'PHOTO;'+c.photo.t+';ENCODING=BASE64:\r\n '+w+'\r\n':'PHOTO;ENCODING=b;TYPE='+c.photo.t+':\r\n '+w)}
+  L.push('END:VCARD');return L.join('\r\n')}).join('\r\n')+'\r\n']}
+/* ---------- 연결 ---------- */
+async function take(fs){var bad=[];say('읽는 중입니다');for(var i=0;i<fs.length;i++){var f=fs[i];try{var b=await f.arrayBuffer(),u=new Uint8Array(b),got=[];
+   if(u[0]===80&&u[1]===75)got=rows(await xlsx(b));else if(u[0]===0xd0&&u[1]===0xcf){bad.push(f.name+': 옛날 엑셀(.xls)입니다. 엑셀에서 .xlsx로 다시 저장해 주세요.');continue}
+   else{var t=text(b);if(/^##fileformat=VCF/i.test(t)){bad.push(f.name+': 유전체 분석용 VCF입니다. 여기는 연락처용입니다.');continue}got=/BEGIN:VCARD/i.test(t)?readVcf(t):rows(csv(t))}
+   got=got.filter(function(c){return c.name||c.tel.length||c.mail.length});if(!got.length)bad.push(f.name+': 연락처를 찾지 못했습니다.');all=all.concat(got)}catch(e){bad.push(f.name+': 열지 못했습니다. 파일이 깨졌거나 비밀번호가 걸려 있을 수 있습니다.')}}
+ show(bad.length?' '+bad.join(' '):'')}
+var inp=$('.in input'),dz=$('.in');inp.onchange=function(){var f=[].slice.call(inp.files);inp.value='';if(f.length)take(f)};
+['dragenter','dragover'].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.add('over')})});['dragleave','drop'].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.remove('over')})});dz.addEventListener('drop',function(e){take([].slice.call(e.dataTransfer.files))});
+$('.dd').onchange=$('.fmt').onchange=function(){show()};
+$('.ox').onclick=function(){save(toXlsx(),'연락처.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};$('.oc').onclick=function(){save(toCsv(),'연락처.csv','text/csv;charset=utf-8')};$('.ov').onclick=function(){save(toVcf(),'연락처.vcf','text/vcard;charset=utf-8')};
+$('.clr').onclick=function(){all=[];view=[];R.className='';say('')};
+$('.sh').onclick=async function(){var b=this,u=location.href.split(/[?#]/)[0],t='전번통: 연락처 VCF를 엑셀로, 엑셀을 VCF로 바꿔 주는 무료 변환기';if(navigator.share)try{await navigator.share({title:'전번통, VCF 변환기',text:t,url:u});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t+'\n'+u);b.textContent='주소를 복사했어요'}catch(e){b.textContent=u}};
+})();
+</script>
+</div>
+</body></html>
