@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>석장점 | 화투점 보기</title>
+<meta name="description" content="화투 석 장을 뽑아 오늘 아침, 낮, 밤 운세를 보는 무료 화투점. 가입 없이 바로 봅니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap">
+<style>
+:root{--floor:#dda94c;--floor2:#c8923a;--ink:#2a1b0c;--back:#b3211b;--back2:#8d1511;--paper:#fbf3df}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;word-break:keep-all}
+/* 노란 장판 */
+body{background:repeating-linear-gradient(90deg,transparent 0 118px,var(--floor2) 118px 119px),repeating-linear-gradient(12deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px),var(--floor);color:var(--ink);font:17px/1.5 "Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid #1f4e8c;outline-offset:2px}
+main{max-width:480px;margin:0 auto;padding:18px 14px 24px;position:relative}
+h1,.han{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400}
+h1{font-size:30px;line-height:1.15;margin:0;text-align:center}
+#sub{text-align:center;margin:4px 0 14px}
+#slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:0 auto}
+.s{text-align:center}.s b{display:block;font-weight:400;font-size:18px;margin-bottom:4px}
+.hole{aspect-ratio:220/340;border:2px dashed rgba(42,27,12,.45);border-radius:6px;position:relative}
+.on .hole{border-color:transparent}
+.c{position:absolute;border-radius:4px;perspective:700px}
+.c>span{position:absolute;inset:0;transform-style:preserve-3d;display:block;transition:transform .28s ease-out}
+.c i{position:absolute;inset:0;border-radius:4px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.b{background:linear-gradient(135deg,rgba(255,255,255,.14),transparent 45%),var(--back);box-shadow:inset 0 0 0 1px var(--back2),0 1px 3px rgba(42,27,12,.5)}
+.f{background:url(cards.webp) 0 0/1200% 400%;transform:rotateY(180deg);box-shadow:0 2px 0 rgba(42,27,12,.6),0 5px 9px rgba(42,27,12,.35)}
+.up>span{transform:rotateY(180deg)}
+.hole .c{inset:-2px;transition:transform .34s cubic-bezier(.25,.9,.35,1)}
+#fan{position:relative;margin:20px auto 0}
+#fan .c{transition:transform .15s}
+@media(hover:hover){#fan .c:hover{transform:translateY(-10px)}}
+#out{display:none}
+.done #fan{display:none}.done #out{display:block;animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+#sum{font-size:23px;line-height:1.3;text-align:center;margin:18px 0 12px;text-wrap:balance}
+#read{background:var(--paper);padding:4px 18px;box-shadow:0 3px 0 rgba(42,27,12,.35)}
+#read div{padding:13px 0;border-top:1px solid #d9c79c}#read div:first-child{border:0}
+#read h2{margin:0;font-size:22px;line-height:1.2;font-weight:400;display:flex;align-items:baseline;gap:8px}#read h2 small{font:15px "Gowun Dodum",sans-serif;margin-left:auto}
+#read p{margin:3px 0 0}
+#btn{display:flex;gap:8px;margin-top:14px}#btn button{min-height:50px;border-radius:4px;flex:1;background:var(--ink);color:var(--paper);font-size:18px}#btn #again{background:var(--paper);color:var(--ink)}
+#note{text-align:center;font-size:15px;margin:12px 0 0}
+#link{display:none;width:100%;margin-top:8px;font:16px sans-serif;padding:8px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main id="m">
+<h1 id="h"></h1><p id="sub" role="status"></p>
+<div id="slots"><div class="s"><b class="han">아침</b><div class="hole"></div></div><div class="s"><b class="han">낮</b><div class="hole"></div></div><div class="s"><b class="han">밤</b><div class="hole"></div></div></div>
+<div id="fan"></div>
+<div id="out"><div id="sum" class="han"></div><div id="read"></div><div id="btn"><button id="share">점괘 보내기</button><button id="again"></button></div><input id="link" readonly aria-label="점괘 주소"><p id="note">재미로 보는 점입니다. 나쁜 것은 안 맞습니다.</p></div>
+</main>
+<script>
+{
+/* 카드 번호 = 달(0~11) * 4 + 줄(0~3) */
+const M=['솔','매화','벚꽃','흑싸리','난초','모란','홍싸리','공산','국화','단풍','오동','비'];
+const W=['소식','님','나들이','구설','국수','기쁨','횡재','달밤','술','근심','돈','손님'];
+const T=[
+['일어나서 본 첫 알림이 오늘의 소식입니다. 광고일 수도 있습니다.','기다리던 답이 점심 무렵에 옵니다. 먼저 재촉하지는 마세요.','밤늦게 연락이 옵니다. 내일 답해도 되는 연락입니다.'],
+['아침부터 누가 생각납니다. 이름은 말 안 하겠습니다.','길에서 아는 얼굴을 만납니다. 하필 세수를 대충 한 날입니다.','보고 싶은 사람이 꿈에 나옵니다. 대사는 없습니다.'],
+['나갈 일이 생깁니다. 양말은 짝을 맞춰 신으세요.','점심은 평소보다 조금 멀리 가서 드세요. 거기가 맛있습니다.','저녁 산책이 좋습니다. 돌아오는 길에 붕어빵을 조심하세요.'],
+['오전에는 말을 반만 하세요. 나머지 반은 점심 먹고 해도 됩니다.','단톡방을 잘못 고를 수 있습니다. 보내기 전에 방 이름부터 보세요.','밤에 쓴 긴 글은 보내지 마세요. 아침에 읽어 보면 압니다.'],
+['잔치 소식이 옵니다. 봉투 준비할 일도 같이 옵니다.','점심은 면입니다. 이미 정해졌습니다.','밤에 라면 생각이 납니다. 점괘가 그렇다니 어쩔 수 없습니다.'],
+['웃으면서 시작합니다. 이유는 별것 아닙니다.','칭찬 한마디를 듣습니다. 하루 종일 되새기게 됩니다.','자려고 누웠는데 좋은 일이 하나 떠오릅니다. 그거면 됐습니다.'],
+['외투 주머니를 뒤져 보세요. 영수증 말고 다른 것이 나옵니다.','하나 샀는데 하나를 더 줍니다. 필요했는지는 따지지 마세요.','잃어버린 줄 알았던 것이 나옵니다. 소파 밑을 보세요.'],
+['잠이 덜 깬 아침입니다. 어젯밤 달이 너무 밝았나 봅니다.','낮인데 마음은 밤입니다. 창가 자리에 잠깐 앉으세요.','생각이 많아지는 밤입니다. 그 생각은 아침에 하세요.'],
+['아침부터 술 패입니다. 해장국으로 풀이하겠습니다.','저녁 약속이 잡힙니다. 장소는 아직 아무도 모릅니다.','한잔하자는 사람이 있습니다. 두 잔째부터는 본인 책임입니다.'],
+['걱정이 하나 찾아옵니다. 대개 안 일어나는 일입니다.','일이 조금 밀립니다. 밀린 일은 어디 안 가고 기다립니다.','불을 껐는지 걱정됩니다. 한 번만 확인하고 주무세요.'],
+['돈이 들어옵니다. 커피값일 수도 있습니다.','받을 돈이 있으면 오늘 말하세요. 말이 잘 나오는 날입니다.','돈 꿈을 꿉니다. 깨기 전에 꼭 세어 보세요.'],
+['누가 옵니다. 택배일 가능성이 높습니다.','뜻밖의 손님이 옵니다. 의자 하나를 비워 두세요.','밤손님이 옵니다. 창밖을 보세요. 고양이입니다.']];
+const kind=c=>{const m=c>>2,r=c&3;if(r===0)return[0,2,7,10,11].includes(m)?0:1;if(r===1)return m===7||m===11?1:m===10?3:2;return m===11&&r===2?2:3};
+const K=[['광','아주 세게'],['열끗','제법'],['띠','적당히'],['피','살짝']];
+const SETS={'홍단':[1,5,9],'청단':[21,33,37],'초단':[13,17,25],'고도리':[4,12,29]};
+const $=i=>document.getElementById(i),holes=[...document.querySelectorAll('.hole')],q=new URLSearchParams(location.search);
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem('hwatujeom'));return s&&s.d===day()?s:null}catch(e){return null}};
+const save=s=>{try{localStorage.setItem('hwatujeom',JSON.stringify(s))}catch(e){}};
+let ac;const slap=g=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const n=ac.sampleRate*.08|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2100;f.Q.value=.7;v.gain.value=g;s.connect(f).connect(v).connect(ac.destination);s.start()}catch(e){}};
+const ok=a=>Array.isArray(a)&&a.length===3&&new Set(a).size===3&&a.every(c=>Number.isInteger(c)&&c>=0&&c<48);
+let LINK='',pick=[],n=1,friend=false,t=[];
+const later=(f,ms)=>t.push(setTimeout(f,ms));
+const card=c=>{const e=document.createElement('div');e.className='c';e.innerHTML='<span><i class="b"></i><i class="f"></i></span>';e.querySelector('.f').style.backgroundPosition=(c>>2)/11*100+'% '+(c&3)/3*100+'%';return e};
+
+function summary(p){
+ for(const k in SETS)if(SETS[k].every(c=>p.includes(c)))return k+'가 떴습니다! 만칠천 번에 한 번 나오는 패입니다.'.replace('가',k==='고도리'?'가':'이');
+ const m=p.map(c=>c>>2),g=p.filter(c=>kind(c)===0).length,d=m.find((x,i)=>m.indexOf(x)!==i),bad=m.filter(x=>x===3||x===9).length;
+ if(g===3)return'삼광이 떴습니다! 오늘은 어깨를 펴고 다니세요.';
+ if(new Set(m).size===1)return`석 장이 다 ${m[0]+1}월입니다. 하루 종일 '${W[m[0]]}'입니다.`;
+ if(d!==undefined)return`'${W[d]}' 패가 겹쳤습니다. 이건 꼭 옵니다.`;
+ if(bad===2)return'오늘은 천천히 가는 날입니다. 천천히 가도 도착합니다.';
+ if(p.every(c=>kind(c)===3))return'셋 다 껍데기입니다. 조용히 잘 지나가는 날입니다.';
+ if(g===2)return'광이 둘입니다. 큰일도 제법 되는 날입니다.';
+ if(bad===1)return`조심할 것은 하나, '${W[m.find(x=>x===3||x===9)]}'뿐입니다.`;
+ if(g===1)return`광이 들었습니다. 오늘의 주인공은 '${W[p.find(c=>kind(c)===0)>>2]}'입니다.`;
+ return'걸리는 패가 없습니다. 하던 대로 하시면 됩니다.'}
+
+function result(){
+ $('m').className='done';$('h').textContent=friend?'친구가 뽑은 점괘입니다':'오늘의 점괘입니다';
+ $('sub').textContent=pick.map(c=>W[c>>2]).join(', ');$('sum').textContent=summary(pick);
+ $('read').innerHTML=pick.map((c,i)=>`<div><h2 class="han">${['아침','낮','밤'][i]}, ${W[c>>2]}<small>${(c>>2)+1}월 ${M[c>>2]} ${K[kind(c)][0]}, ${K[kind(c)][1]}</small></h2><p>${T[c>>2][i]}</p></div>`).join('');
+ $('again').textContent=friend?'나도 뽑기':'못 본 걸로 하기';$('share').style.display=friend?'none':'';
+ $('note').textContent=!friend&&n>1?`오늘 ${n}번째 뽑은 점입니다. 원래는 첫 번째가 맞습니다.`:'재미로 보는 점입니다. 나쁜 것은 안 맞습니다.'}
+function put(c,i,from){
+ const h=holes[i],e=card(c);h.append(e);h.parentNode.classList.add('on');
+ if(from){const r=h.getBoundingClientRect();e.style.transition='none';e.style.transformOrigin='0 0';e.style.transform=`translate(${from.left-r.left}px,${from.top-r.top}px) scale(${from.width/r.width})`;void e.offsetWidth;e.style.transition='';e.style.transform='';later(()=>{e.classList.add('up');slap(1.1)},300)}else e.classList.add('up')}
+function fan(deck){
+ const f=$('fan'),w=f.parentNode.clientWidth-28,rows=3,per=16,cw=Math.min(62,w/6.2),ch=cw*340/220,st=(w-cw)/(per-1),rh=ch*.72;f.innerHTML='';f.style.height=rh*2+ch+22+'px';
+ deck.forEach((c,i)=>{const r=i/per|0,k=i%per,x=(k-7.5)/7.5,b=document.createElement('button');b.className='c';b.setAttribute('aria-label',i+1+'번째 엎어진 화투');
+  b.innerHTML='<span><i class="b"></i></span>';b.style.cssText=`left:${k*st}px;top:${r*rh+x*x*14}px;width:${cw}px;height:${ch}px;rotate:${x*7}deg`;
+  b.onclick=()=>{if(pick.length>2||b.used)return;b.used=1;const i=pick.length;pick.push(c);const r=b.getBoundingClientRect();b.style.visibility='hidden';put(c,i,{left:r.left,top:r.top,width:cw});
+   $('sub').textContent=['낮에 볼 패를 뽑으세요','밤에 볼 패를 뽑으세요','어디 봅시다'][i];
+   if(pick.length===3){save({d:day(),p:pick,n});later(result,1250)}};f.append(b)})}
+function start(){
+ t.forEach(clearTimeout);t=[];pick=[];friend=false;$('m').className='';$('link').style.display='none';$('share').textContent='점괘 보내기';holes.forEach(h=>{h.innerHTML='';h.parentNode.classList.remove('on')});
+ $('h').textContent='화투 석 장만 뽑으세요';$('sub').textContent='아침에 볼 패부터 뽑으세요';
+ const d=[...Array(48).keys()];for(let i=47;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}deck=d;fan(d)}
+let deck=[];
+$('again').onclick=()=>{if(friend){const s=load();if(s&&ok(s.p)){friend=false;n=s.n;pick=s.p;holes.forEach(h=>h.innerHTML='');pick.forEach((c,i)=>put(c,i));result();return}n=1}else n++;start();scrollTo(0,0)};
+$('share').onclick=async()=>{const u=new URL(LINK||location.href.split(/[?#]/)[0]);u.searchParams.set('p',pick.join('.'));
+ const text=`오늘 석장점: 아침 ${W[pick[0]>>2]}, 낮 ${W[pick[1]>>2]}, 밤 ${W[pick[2]>>2]}. ${summary(pick)}`,url=u.href;
+ if(navigator.share)try{await navigator.share({title:'석장점',text,url});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사했어요'}catch(e){const l=$('link');l.value=url;l.style.display='block';l.focus();l.select()}};
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw&&!pick.length&&!friend){lw=innerWidth;fan(deck)}});
+const fp=(q.get('p')||'').split('.').map(Number),s=load();
+if(q.get('p')&&ok(fp)){friend=true;pick=fp;pick.forEach((c,i)=>put(c,i));result()}
+else if(s&&ok(s.p)){pick=s.p;n=s.n||1;pick.forEach((c,i)=>put(c,i));result()}
+else start();
+if(location.hostname.endsWith('github.io'))fetch('links.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{LINK=j['1']||''}).catch(()=>{});
+if(location.hostname==='localhost')window.__j={summary,kind,T,W,get pick(){return pick}};
+}
+</script>
+</body>
+</html>
