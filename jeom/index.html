@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>석장점 | 화투점 보기</title>
+<title>화투쩜 | 화투점 보기</title>
 <meta name="description" content="화투 석 장을 뽑아 오늘 아침, 낮, 밤 운세를 보는 무료 화투점. 가입 없이 바로 봅니다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap">
@@ -120,8 +120,8 @@ function start(){
 let deck=[];
 $('again').onclick=()=>{if(friend){const s=load();if(s&&ok(s.p)){friend=false;n=s.n;pick=s.p;holes.forEach(h=>h.innerHTML='');pick.forEach((c,i)=>put(c,i));result();return}n=1}else n++;start();scrollTo(0,0)};
 $('share').onclick=async()=>{const u=new URL(LINK||location.href.split(/[?#]/)[0]);u.searchParams.set('p',pick.join('.'));
- const text=`오늘 석장점: 아침 ${W[pick[0]>>2]}, 낮 ${W[pick[1]>>2]}, 밤 ${W[pick[2]>>2]}. ${summary(pick)}`,url=u.href;
- if(navigator.share)try{await navigator.share({title:'석장점',text,url});return}catch(e){if(e.name==='AbortError')return}
+ const text=`오늘 화투쩜: 아침 ${W[pick[0]>>2]}, 낮 ${W[pick[1]>>2]}, 밤 ${W[pick[2]>>2]}. ${summary(pick)}`,url=u.href;
+ if(navigator.share)try{await navigator.share({title:'화투쩜',text,url});return}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='복사했어요'}catch(e){const l=$('link');l.value=url;l.style.display='block';l.focus();l.select()}};
 let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw&&!pick.length&&!friend){lw=innerWidth;fan(deck)}});
 const fp=(q.get('p')||'').split('.').map(Number),s=load();
