@@ -173,7 +173,7 @@ var inp=$('.in input'),dz=$('.in');inp.onchange=function(){var f=[].slice.call(i
 $('.dd').onchange=$('.fmt').onchange=function(){show()};
 $('.ox').onclick=function(){save(toXlsx(),'연락처.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};$('.oc').onclick=function(){save(toCsv(),'연락처.csv','text/csv;charset=utf-8')};$('.ov').onclick=function(){save(toVcf(),'연락처.vcf','text/vcard;charset=utf-8')};
 $('.clr').onclick=function(){all=[];view=[];R.className='';say('')};
-$('.sh').onclick=async function(){var b=this,u=location.href.split(/[?#]/)[0],t='전번통: 연락처 VCF를 엑셀로, 엑셀을 VCF로 바꿔 주는 무료 변환기';if(navigator.share)try{await navigator.share({title:'전번통, VCF 변환기',text:t,url:u});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t+'\n'+u);b.textContent='주소를 복사했어요'}catch(e){b.textContent=u}};
+$('.sh').onclick=async function(){var b=this,u='https://rankingsnfacts.blogspot.com/2026/12/vcf-csv-vcf.html',t='전번통: 연락처 VCF를 엑셀로, 엑셀을 VCF로 바꿔 주는 무료 변환기';if(navigator.share)try{await navigator.share({title:'전번통, VCF 변환기',text:t,url:u});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t+'\n'+u);b.textContent='주소를 복사했어요'}catch(e){b.textContent=u}};
 })();
 </script>
 </div>
