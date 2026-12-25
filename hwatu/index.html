@@ -54,6 +54,7 @@ h1,h2,.han{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:4
 #jum{display:flex;gap:14px;align-items:center;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:14px 0}
 #jum .f{width:74px;flex:none;aspect-ratio:35/54;border-radius:2px}
 #jum small{display:block;font-size:15px}#jum b{display:block;font-size:33px;line-height:1.15;margin:2px 0 4px}#jum p{margin:0;line-height:1.4;font-size:16px}
+#jeom{display:block;text-align:center;color:var(--ink);font-size:17px;line-height:44px;border-bottom:2px solid var(--ink)}
 #next{display:block;width:100%;background:var(--back);color:#fff;font-size:23px;min-height:54px;margin-top:16px;border-radius:3px;box-shadow:0 4px 0 var(--back2)}
 #next:active{transform:translateY(3px);box-shadow:0 1px 0 var(--back2)}
 #row{display:flex;gap:8px;margin-top:12px}#row button{flex:1;min-height:46px;background:var(--ink);color:var(--paper);border-radius:3px}#row #again{flex:.55;background:#d9caa2;color:var(--ink)}
@@ -70,7 +71,7 @@ h1,h2,.han{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:4
  <div id="top"><span id="ttl" class="han"></span><span id="left">헛손질 <b class="han"></b>번 남음</span><button class="ic" id="calb" aria-label="열두 달 그림 보기"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M4 6h18v16H4zM4 11h18M9 3v5M17 3v5"/></svg></button><button class="ic" id="snd" aria-label="소리 켜고 끄기"></button></div>
  <div id="tip" role="status"></div><div id="rival"></div>
  <div id="bd"></div><div id="say" class="han"></div>
- <div id="ov"><div id="slip"><h1 id="st"></h1><p id="rec"></p><div id="jum"><span class="f" id="jf"></span><div><small id="jm"></small><b id="jt" class="han"></b><p id="jp"></p></div></div><button id="next" class="han"></button><div id="row"><button id="share"></button><button id="again">다시</button></div><div id="lvs"></div><input id="link" readonly aria-label="도전장 주소"></div></div>
+ <div id="ov"><div id="slip"><h1 id="st"></h1><p id="rec"></p><div id="jum"><span class="f" id="jf"></span><div><small id="jm"></small><b id="jt" class="han"></b><p id="jp"></p></div></div><a id="jeom" href="https://rankingsnfacts.blogspot.com/2026/12/blog-post_25.html" target="_blank" rel="noopener">석 장 다 뽑아 보기, 석장점</a><button id="next" class="han"></button><div id="row"><button id="share"></button><button id="again">다시</button></div><div id="lvs"></div><input id="link" readonly aria-label="도전장 주소"></div></div>
  <div id="cal"><div id="sheet"><h2>화투 열두 달</h2><div id="mon"></div><button id="close">닫기</button></div></div>
 </main><i id="eye" style="position:fixed;left:50%;top:40%;width:6px;height:6px;z-index:99;pointer-events:none"></i>
 <script>
@@ -176,7 +177,7 @@ function end(w){
   $('st').textContent='판이 엎어졌습니다';$('rec').textContent=`헛손질 ${L.miss}번을 다 썼어요. 남은 묶음 ${r}개.`;
   face($('jf'),c.id);$('jm').textContent='못 찾은 패';$('jt').textContent=L.kind==='set'?c.key:`${(c.id>>2)+1}월 ${M[c.id>>2]}`;$('jp').textContent=r===1?'딱 하나 남았는데요. 한 판만 더 하시죠.':'처음 몇 장은 짝 찾기보다 자리 외우기에 쓰세요.';
   $('next').textContent='다시 깔기';$('share').textContent='친구에게 시키기'}
- $('again').style.display=w==='win'?'':'none';const top=Math.max(0,...Object.keys(best).map(Number));
+ $('again').style.display=$('jeom').style.display=w==='win'?'':'none';const top=Math.max(0,...Object.keys(best).map(Number));
  $('lvs').innerHTML='';for(let i=1;i<=N;i++){const b=document.createElement('button');b.textContent=i;b.className=best[i]?'w':'';b.disabled=i>top+1;b.setAttribute('aria-label',i+'판');b.onclick=()=>start(i);$('lvs').append(b)}
  $('ov').className='on'}
 $('next').onclick=()=>over==='win'?start(lv<N?lv+1:1):start(lv);$('again').onclick=()=>start(lv);
