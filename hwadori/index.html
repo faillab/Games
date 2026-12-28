@@ -99,7 +99,7 @@ const LEVELS=[
  {goal:{'삼광':1,'청단':1},deck:mon(1,3,6,8,9,10,11),spins:9,cat:1,tip:'광은 1, 3, 8, 11, 12월에 있습니다'},
  {goal:{'홍단':1,'고도리':1,'삼광':1},deck:mon(1,2,3,4,8,11,12),spins:12,tip:'홍단, 고도리, 삼광. 끝판입니다'}
 ];
-const N=LEVELS.length,LINK='https://rankingsnfacts.blogspot.com/2026/12/hwadori.html';
+const N=LEVELS.length,LINK='https://rankingsnfacts.blogspot.com/2026/12/blog-post_28.html';
 const kind=t=>{if(t.some(x=>x==null))return'';if(t.every(x=>x>>2===t[0]>>2))return'같은 달';if(t.every(x=>KW.includes(x)))return'삼광';for(const k in SETS)if(SETS[k].every(x=>t.includes(x)))return k;return''};
 const found=b=>LINES.map(l=>({l,k:kind(l.map(i=>b[i]))})).filter(x=>x.k);
 const q=new URLSearchParams(location.search),$=i=>document.getElementById(i);
