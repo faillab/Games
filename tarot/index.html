@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>화투타로</title>
+<meta name="description" content="고민을 고르고 화투 석 장을 펼쳐 과거, 현재, 미래를 보는 무료 화투타로. 가입 없이 바로 봅니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+:root{color-scheme:only light;--red:#a11a16;--deep:#7c100e;--ink:#1b0f0c;--paper:#f8ecd2;--gold:#e2b85c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;word-break:keep-all}
+body{background:var(--red);color:var(--paper);font:17px/1.6 "Gowun Batang","Batang",serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:520px;margin:0 auto;padding:22px 16px 28px}
+h1,h2,.big{font-family:"Song Myung","Batang",serif;font-weight:400}
+h1{font-size:44px;line-height:1.05;margin:0;text-align:center}
+.lead{text-align:center;margin:8px 0 0}
+section{display:none}
+.home #home,.pick #pick,.done #done{display:block}
+/* 카드 */
+.card{position:relative;display:block;aspect-ratio:2/3.32;background:var(--paper);border-radius:7px;padding:4.5%;box-shadow:0 3px 0 rgba(27,15,12,.55),0 8px 16px rgba(27,15,12,.35);container-type:inline-size;color:var(--ink)}
+.card::after{content:"";position:absolute;inset:2.2%;border:1px solid #a87a1f;border-radius:4px;pointer-events:none}
+.card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:3px;background:var(--deep)}
+.card b{display:flex;height:9.2%;align-items:center;justify-content:center;font:400 9.6cqw/1 "Song Myung",serif;padding-top:1%;white-space:nowrap}
+.rev{transform:rotate(180deg)}
+.back{background:var(--ink) url(back.webp) center/cover;border-radius:6px;box-shadow:0 0 0 1px var(--gold),0 2px 5px rgba(27,15,12,.6)}
+/* 처음 */
+#hero{display:flex;justify-content:center;height:min(66vw,310px);margin:20px 0 26px}
+#hero .card{padding:min(1.7vw,8px);width:min(36vw,172px);height:max-content;flex:none}
+#hero .card:nth-child(1){transform:rotate(-9deg) translate(16%,7%)}
+#hero .card:nth-child(2){z-index:1}
+#hero .card:nth-child(3){transform:rotate(189deg) translate(16%,-7%)}
+#home h2{font-size:24px;text-align:center;margin:0 0 10px}
+#qs{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#qs button{background:var(--paper);color:var(--ink);min-height:58px;padding:8px 10px;border-radius:5px;line-height:1.3;box-shadow:0 3px 0 var(--deep)}
+#qs button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--deep)}
+/* 뽑기 */
+#ask{font-size:29px;line-height:1.2;text-align:center;margin:0 0 4px}
+#say{text-align:center;margin:0 0 16px}
+#slots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:400px;margin:0 auto}
+#slots div{text-align:center}
+.hole{aspect-ratio:2/3.32;border:1px dashed var(--gold);border-radius:7px;margin-top:4px;perspective:900px}
+.on .hole{border-color:transparent}
+.flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.8,.3,1)}
+.flip>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip>.face{transform:rotateY(180deg)}
+.flip.up{transform:rotateY(180deg)}
+#fan{position:relative;margin:26px auto 0}
+#fan button{position:absolute;transition:transform .15s}
+@media(hover:hover){#fan button:hover{transform:translateY(-12px)}}
+/* 결과 */
+#q2{text-align:center;margin:0}
+#ans{font-size:33px;line-height:1.25;text-align:center;margin:4px 0 8px;text-wrap:balance}
+#why{text-align:center;margin:0 0 20px;text-wrap:balance}
+.row{display:grid;grid-template-columns:41% 1fr;gap:16px;align-items:center;padding:16px 0;border-top:1px solid rgba(248,236,210,.35)}
+.row:nth-child(even){grid-template-columns:1fr 41%}.row:nth-child(even) .card{order:2}
+.row h2{font-size:25px;line-height:1.15;margin:0 0 2px}
+.row small{font-size:15px;display:block}
+.row p{margin:8px 0 0}
+.tag{color:#ffd98a}
+#btn{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+#btn button{min-height:52px;border-radius:5px;background:var(--paper);color:var(--ink);font-weight:700}
+#btn #share{grid-column:1/-1;background:var(--ink);color:var(--paper);font-size:19px}
+#link{display:none;width:100%;margin-top:9px;font:16px sans-serif;padding:9px}
+#note{text-align:center;font-size:15px;margin:14px 0 0}
+#more{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:20px;padding-top:12px;border-top:1px solid rgba(248,236,210,.35);font-size:16px}
+#more a{color:var(--paper);display:flex;align-items:center;min-height:44px}
+@media(max-width:380px){body{font-size:16px}.row h2{font-size:22px}#ans{font-size:29px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main id="m" class="home">
+<section id="home">
+<h1>화투타로</h1>
+<p class="lead">고민을 하나 고르고 석 장을 펼치세요.</p>
+<div id="hero"></div>
+<h2>무엇이 궁금하십니까</h2>
+<div id="qs"></div>
+</section>
+<section id="pick">
+<h2 id="ask"></h2><p id="say" role="status"></p>
+<div id="slots"><div>과거<div class="hole"></div></div><div>현재<div class="hole"></div></div><div>미래<div class="hole"></div></div></div>
+<div id="fan"></div>
+</section>
+<section id="done">
+<p id="q2"></p><div id="ans" class="big"></div><p id="why"></p>
+<div id="rows"></div>
+<div id="btn"><button id="share">친구에게 보내기</button><button id="save">그림으로 저장</button><button id="again">다른 고민 묻기</button></div>
+<input id="link" readonly aria-label="결과 주소">
+<p id="note"></p>
+</section>
+<nav id="more"><a href="https://rankingsnfacts.blogspot.com/2026/12/blog-post_25.html" target="_blank" rel="noopener">화투쩜, 오늘 운세</a><a href="https://rankingsnfacts.blogspot.com/2026/12/10-48.html" target="_blank" rel="noopener">화짝, 짝 맞추기</a><a href="https://rankingsnfacts.blogspot.com/2026/12/blog-post_28.html" target="_blank" rel="noopener">화도리, 족보 맞추기</a></nav>
+</main>
+<script>
+{
+/* 카드 번호 = 달(0~11)*2 + (0 대표 패, 1 껍데기). [이름, 화투 이름, 바로 점수, 바로 풀이, 거꾸로 점수, 거꾸로 풀이] */
+const C=[
+['학','솔광',1,'붉은 해를 등지고 학이 섰습니다. 가만히 서 있는데 다들 쳐다봅니다. 애쓰지 않는 쪽이 이깁니다.',-1,'학이 물구나무를 섰습니다. 폼은 나지만 오래 못 버팁니다. 체면부터 내려놓으면 편해집니다.'],
+['빈 소나무','솔 껍데기',0,'학은 없고 소나무만 있습니다. 주인공이 자리를 비웠을 뿐, 무대는 멀쩡합니다.',-1,'뿌리가 하늘을 봅니다. 순서가 뒤바뀐 일이 하나 있습니다. 맨 먼저 할 일을 맨 나중에 두셨습니다.'],
+['꾀꼬리','매조',1,'매화 가지에 새가 앉았습니다. 부른 적이 없는데 제 발로 왔습니다. 쫓지만 않으면 됩니다.',-1,'새가 거꾸로 매달려 웁니다. 말은 전해졌는데 뜻이 뒤집혀 갔습니다. 다시 한번, 쉬운 말로 하세요.'],
+['이른 꽃','매화 껍데기',1,'눈 속에 매화가 피었습니다. 남들보다 빠른 것이지 틀린 것이 아닙니다.',0,'꽃이 땅을 보고 피었습니다. 좋은 일이 있는데 본인만 못 보고 있습니다.'],
+['장막','벚꽃광',1,'벚꽃 아래 장막이 걸렸습니다. 뒤에서 누가 잔치를 준비합니다. 모르는 척해 주세요.',-1,'장막이 뒤집혀 속이 다 보입니다. 숨긴다고 숨겼는데 다들 알고 있습니다.'],
+['지는 꽃','벚꽃 껍데기',0,'꽃잎이 장엄하게 집니다. 아무 일도 아닌데 괜히 눈물이 납니다. 밥을 드시면 낫습니다.',1,'꽃잎이 거꾸로 올라갑니다. 끝난 줄 알았던 것이 조금 남아 있습니다.'],
+['두견새','흑싸리 열끗',0,'밤새 우는 새입니다. 할 말이 많은 상태입니다. 그 말을 다 할 필요는 없습니다.',-1,'새가 뒤집혀서도 웁니다. 새벽에 쓴 긴 글이 떠오릅니다. 그 글이 맞습니다.'],
+['빈 들','흑싸리 껍데기',0,'아무것도 없는 들판에 빛이 쏟아집니다. 이렇게 장엄한 아무것도 아님은 처음입니다. 정말 아무 일도 아닙니다.',0,'뒤집어도 빈 들입니다. 위아래가 바뀌었는데 달라진 것이 없습니다. 걱정도 그렇습니다.'],
+['다리','난초 열끗',1,'물 위에 다리가 놓였습니다. 튼튼한지 두드려 볼 만큼 두드렸습니다. 이제 건너면 됩니다.',-1,'다리가 뒤집혀 하늘에 걸렸습니다. 가는 길은 맞는데 지도를 거꾸로 들고 있습니다.'],
+['물가','난초 껍데기',0,'다리는 없고 물가에 난초만 있습니다. 건너지 않아도 되는 물입니다. 경치가 좋습니다.',-1,'발이 젖었습니다. 언제 젖었는지 모릅니다. 조금씩 들어온 것이 제법 깊어졌습니다.'],
+['나비','모란 열끗',1,'모란에 나비가 왔습니다. 서로 좋아서 만난 자리입니다. 이유는 묻지 않는 것이 예의입니다.',0,'나비가 뒤집혀 납니다. 본인은 잘 날고 있다고 생각합니다. 틀린 말도 아닙니다.'],
+['나비 없는 꽃','모란 껍데기',0,'모란이 활짝 피었는데 보러 온 이가 없습니다. 꽃은 신경 쓰지 않습니다. 배울 만합니다.',-1,'꽃이 고개를 숙였습니다. 칭찬이 모자란 상태입니다. 오늘은 스스로 하셔도 됩니다.'],
+['멧돼지','홍싸리 열끗',1,'멧돼지가 옵니다. 생각은 이미 끝났고 달리는 일만 남았습니다. 앞은 보고 달리세요.',-1,'멧돼지가 뒤집혀 다리만 바쁩니다. 열심인 것은 알겠습니다. 방향부터 보셔야 합니다.'],
+['빈 덤불','홍싸리 껍데기',0,'덤불에 멧돼지 모양 구멍만 남았습니다. 멧돼지는 다른 집에 갔습니다. 다행입니다.',1,'덤불을 뒤집었더니 뭔가 떨어집니다. 찾던 것은 아닌데 쓸 만합니다.'],
+['달','공산광',1,'빈 언덕 위로 거대한 달이 떴습니다. 다 보입니다. 이미 알고 있던 답이 맞습니다.',-1,'달이 발밑에 있습니다. 밤낮이 바뀌었습니다. 큰 결정은 잠을 자고 나서 하세요.'],
+['달 없는 산','공산 껍데기',0,'달이 아직 안 떴습니다. 산은 급할 것이 없습니다. 달은 늦어도 뜹니다.',0,'산이 뒤집혀 그릇이 되었습니다. 비어 있으니 담을 수 있습니다. 좋게 말하면 그렇습니다.'],
+['술잔','국화 열끗',1,'국화 옆에 잔이 놓였습니다. 누가 한잔하자고 합니다. 얘기는 두 잔째에 나옵니다.',-1,'잔이 엎어졌습니다. 이미 쏟은 것은 닦으면 됩니다. 누가 쏟았는지는 따지지 마세요.'],
+['늦은 꽃','국화 껍데기',1,'다른 꽃이 다 지고 나서 국화가 핍니다. 늦은 것이 아니라 원래 이 철에 피는 꽃입니다.',0,'서리를 맞고도 피어 있습니다. 버티는 중입니다. 버티는 것도 하는 일입니다.'],
+['사슴','단풍 열끗',-1,'사슴이 고개를 돌리고 있습니다. 화투에서 시월 사슴은 늘 못 본 척합니다. 부르지 말고 두세요.',1,'돌아섰던 사슴이 뒤집히니 이쪽을 봅니다. 모르는 척하던 이가 슬쩍 쳐다봅니다.'],
+['낙엽','단풍 껍데기',0,'잎이 다 떨어졌습니다. 나무는 홀가분해 보입니다. 버릴 것은 버려도 됩니다.',-1,'떨어진 잎을 도로 붙이고 있습니다. 정성은 대단합니다. 붙지는 않습니다.'],
+['봉황','오동광',1,'황금 오동나무에 봉황이 내려앉습니다. 아무 데나 안 앉는 새입니다. 자리를 제대로 잡았습니다.',-1,'봉황이 뒤집혀 닭처럼 보입니다. 귀한 것을 싸게 보고 있습니다. 값을 다시 매기세요.'],
+['오동잎','오동 껍데기',1,'화투판에서 다들 좋아하는 껍데기입니다. 볼품은 없는데 알고 보면 실속이 있습니다.',0,'큰 잎이 앞을 가렸습니다. 들추면 별것 없습니다. 궁금하면 들춰 보세요.'],
+['우산 쓴 사내','비광',1,'폭우 속에 한 사내가 서 있습니다. 발밑의 개구리는 몇 번이고 다시 뜁니다. 비는 그치고 개구리는 올라갑니다.',-1,'우산은 있는데 뒤집어 쓰고 계십니다. 도와줄 사람은 이미 곁에 있는데 엉뚱한 데를 보고 있습니다.'],
+['빈 문','비 껍데기',0,'번개 치는 밤에 문이 하나 서 있습니다. 아주 무섭게 생겼는데 열려 있습니다. 잠근 적도 없습니다.',-1,'문이 뒤집혀 문턱이 위에 있습니다. 들어가려던 곳이 나오는 곳이었습니다. 돌아 나오면 됩니다.']];
+/* 고민: [단추 글, 그렇다, 반반, 아니다] */
+const Q=[
+['그 사람이 연락할까요?',['연락이 옵니다. 늦게 읽은 척하세요.','먼저 옵니다. 첫마디는 별말 아닙니다.'],['반반입니다. 상대도 지금 휴대폰만 보고 있습니다.','올 듯 말 듯 합니다. 알림을 켜 두고 딴 일을 하세요.'],['지금은 조용합니다. 휴대폰을 엎어 두세요.','당분간 안 옵니다. 고장은 아닙니다.']],
+['저를 좋아할까요?',['좋아합니다. 본인은 티 안 난다고 믿습니다.','마음이 있습니다. 화투가 다 봤습니다.'],['관심은 있습니다. 이름은 아직 안 붙였습니다.','좋은 사람이라고는 생각합니다. 그다음이 문제입니다.'],['아직은 아닙니다. 상대가 보는 눈이 늦습니다.','지금은 아닙니다. 본인 잘못도 아닙니다.']],
+['돈이 들어올까요?',['들어옵니다. 액수는 화투가 말을 아낍니다.','옵니다. 나갈 돈도 그 소식을 들었습니다.'],['들어온 만큼 나갑니다. 숫자는 예쁘게 맞습니다.','조금 옵니다. 점심값으로는 훌륭합니다.'],['아직 길에 있습니다. 많이 막힙니다.','이번에는 안 보입니다. 장바구니부터 비우세요.']],
+['그만둘까요, 버틸까요?',['나갈 문이 보입니다. 갈 곳부터 정하고 여세요.','때가 오고 있습니다. 사직서 맞춤법을 확인하세요.'],['오늘은 말고, 월급날 다시 물으세요.','마음은 이미 나갔고 몸은 출근합니다. 당분간 그렇게 갑니다.'],['조금 더 버티는 패입니다. 간식은 좋은 것으로 드세요.','아직입니다. 사직서는 저장만 해 두세요.']],
+['살까요, 말까요?',['사세요. 어차피 사실 거였습니다.','사는 패입니다. 상자는 버리지 마세요.'],['장바구니에 넣고 하룻밤 재우세요.','사도 후회, 안 사도 후회입니다. 싼 쪽으로 후회하세요.'],['집에 비슷한 것이 있습니다. 서랍을 열어 보세요.','말리는 패입니다. 화투가 말려 드린 것으로 하세요.']],
+['그냥 봐 주세요',['좋습니다. 이유 없이 좋은 것이 제일 좋습니다.','잘 풀립니다. 너무 티 내지는 마세요.'],['무난합니다. 살아 보면 이것이 제일 어렵습니다.','그럭저럭 갑니다. 그럭저럭이 쌓이면 꽤 멉니다.'],['천천히 가라는 패입니다. 천천히 가도 도착합니다.','오늘은 접고 내일 다시 펴는 패입니다.']]];
+const POS=['과거','현재','미래'],GW=[0,4,14,20,22];
+const $=i=>document.getElementById(i),m=$('m'),holes=[...document.querySelectorAll('.hole')];
+const HOME='https://faillab.github.io/Games/tarot/';
+let LINK='',q=0,pick=[],friend=false,busy=0;
+const num=v=>v>>1,rev=v=>v&1; /* 뽑은 값 = 카드번호*2 + 거꾸로 */
+const src=c=>'c'+c+'.webp';
+const card=v=>{const c=num(v),e=document.createElement('div');e.className='card'+(rev(v)?' rev':'');const i=new Image;i.src=src(c);i.alt=C[c][1]+(rev(v)?' 거꾸로':'');const b=document.createElement('b');b.textContent=C[c][0];e.append(i,b);return e};
+let ac;const slap=g=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const n=ac.sampleRate*.08|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1700;f.Q.value=.7;v.gain.value=g;s.connect(f).connect(v).connect(ac.destination);s.start()}catch(e){}};
+const size=top=>{if(parent!==window)parent.postMessage({hwatarot:Math.ceil(m.getBoundingClientRect().height),top:!!top},'*')};
+const view=n=>{m.className=n;size(true);if(parent===window)scrollTo(0,0)};
+const score=p=>p.reduce((s,v,i)=>s+C[num(v)][rev(v)?4:2]*(i===2?2:1),0);
+const verdict=(k,p)=>{const s=score(p),t=s>=2?1:s<=-1?3:2;return Q[k][t][p.reduce((a,b)=>a+num(b),0)%2]};
+function reason(p){
+ const c=p.map(num),junk=c.filter(x=>x&1).length,r=p.filter(rev).length,mo=c.map(x=>x>>1),d=mo.find((x,i)=>mo.indexOf(x)!==i);
+ if(c.every(x=>GW.includes(x)))return'광만 석 장입니다. 이백 번에 한 번 나오는 패입니다.';
+ if(junk===3)return'석 장이 다 껍데기입니다. 이렇게 장엄한 빈손은 드뭅니다.';
+ if(r===3)return'석 장이 다 거꾸로입니다. 혹시 화면을 거꾸로 들고 계십니까.';
+ if(d!==undefined)return`${d+1}월 패 두 장이 같이 나왔습니다. 서로 할 말이 있었나 봅니다.`;
+ if(!r)return junk?'석 장이 다 바로 섰습니다. 숨기는 것이 없는 패입니다.':'석 장이 다 바로 섰고 껍데기도 없습니다. 말끔한 패입니다.';
+ if(junk===2)return'껍데기가 둘입니다. 걱정의 절반은 실속이 없습니다.';
+ if(r===2)return'두 장이 거꾸로입니다. 화투도 헷갈리는 모양입니다.';
+ return'한 장이 거꾸로입니다. 거기만 조심하시면 됩니다.'}
+const today=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const count=k=>{try{let s=JSON.parse(localStorage.getItem('hwatarot')||'{}');if(s.d!==today())s={d:today()};s[k]=(s[k]||0)+1;localStorage.setItem('hwatarot',JSON.stringify(s));return s[k]}catch(e){return 1}};
+function result(n){
+ $('q2').textContent=(friend?'친구가 물었습니다. ':'')+Q[q][0];$('ans').textContent=verdict(q,pick);$('why').textContent=reason(pick);
+ const box=$('rows');box.replaceChildren();
+ pick.forEach((v,i)=>{const c=C[num(v)],r=document.createElement('div'),t=document.createElement('div');r.className='row';
+  const h=document.createElement('h2'),s=document.createElement('small'),p=document.createElement('p');
+  h.textContent=c[0];s.textContent=c[1]+(rev(v)?', 거꾸로':'');p.textContent=c[rev(v)?5:3];
+  const g=document.createElement('span');g.className='tag';g.textContent=POS[i];t.append(g,h,s,p);r.append(card(v),t);box.append(r)});
+ $('share').style.display=$('save').style.display=friend?'none':'';$('again').style.gridColumn=friend?'1/-1':'';
+ $('again').textContent=friend?'나도 물어보기':'다른 고민 묻기';$('share').textContent='친구에게 보내기';$('link').style.display='none';
+ $('note').textContent=n>1?`같은 질문을 오늘 ${n}번째 하셨습니다. 화투도 지칩니다.`:'재미로 보는 화투입니다. 중요한 결정은 본인이 하세요.';
+ view('done')}
+function fan(){
+ const f=$('fan'),w=Math.min(innerWidth,520)-32,per=12,cw=Math.min(74,w/5),ch=cw*1.66,st=(w-cw)/(per-1),rh=ch*.66;
+ f.replaceChildren();f.style.height=rh+ch+34+'px';
+ deck.forEach((v,i)=>{const r=i/per|0,k=i%per,x=(k-5.5)/5.5,b=document.createElement('button');b.className='back';b.setAttribute('aria-label',i+1+'번째 엎어진 카드');
+  b.style.cssText=`left:${k*st}px;top:${r*rh+x*x*18}px;width:${cw}px;height:${ch}px;rotate:${x*8}deg`;
+  b.onclick=()=>{if(busy||pick.length>2)return;busy=1;const i=pick.length;pick.push(v);b.style.visibility='hidden';
+   const h=holes[i],fl=document.createElement('div'),bk=document.createElement('div'),fc=document.createElement('div');fl.className='flip';bk.className='back';fc.className='face';fc.append(card(v));fl.append(bk,fc);h.append(fl);h.parentNode.classList.add('on');
+   const img=fc.querySelector('img'),go=()=>{fl.classList.add('up');slap(1);busy=0;
+    $('say').textContent=['현재를 고르세요','미래를 고르세요','어디 봅시다'][i];
+    if(i===2){busy=1;setTimeout(()=>{busy=0;result(count(q))},1700)}};
+   Promise.race([img.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(go,120))};
+  f.append(b)})}
+let deck=[];
+function ask(k){
+ q=k;pick=[];friend=false;busy=0;holes.forEach(h=>{h.replaceChildren();h.parentNode.classList.remove('on')});
+ const d=[...Array(24).keys()];for(let i=23;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+ deck=d.map(c=>c*2+(Math.random()<1/3?1:0));$('ask').textContent=Q[k][0];$('say').textContent='과거부터 고르세요';fan();view('pick')}
+Q.forEach((x,k)=>{const b=document.createElement('button');b.textContent=x[0];b.onclick=()=>ask(k);$('qs').append(b)});
+[14*2,22*2,7*2].forEach(v=>$('hero').append(card(v)));
+$('again').onclick=()=>{friend=false;view('home')};
+const url=()=>{const u=new URL(LINK||HOME);u.searchParams.set('p',[q,...pick].join('.'));return u.href};
+$('share').onclick=async()=>{
+ const text=`화투타로에 물었습니다. ${Q[q][0]}\n"${verdict(q,pick)}"`,u=url();
+ if(navigator.share)try{await navigator.share({title:'화투타로',text,url:u});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+'\n'+u);$('share').textContent='복사했습니다. 붙여 넣으세요'}catch(e){const l=$('link');l.value=u;l.style.display='block';l.focus();l.select();size()}};
+$('save').onclick=async()=>{
+ const W=1080,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');await document.fonts.ready;
+ x.fillStyle='#a11a16';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#f8ecd2';
+ const line=(t,y,s,f)=>{x.font=`${s}px ${f}`;const o=[];let l='';for(const w of t.split(' ')){if(l&&x.measureText(l+' '+w).width>W-120){o.push(l);l=w}else l=l?l+' '+w:w}o.push(l);o.forEach((a,i)=>x.fillText(a,W/2,y+i*s*1.25));return y+o.length*s*1.25};
+ const A='"Song Myung",serif',B='"Gowun Batang",serif';line(verdict(q,pick),line(Q[q][0],85,38,B)+38,60,A);
+ const imgs=await Promise.all(pick.map(async v=>{const i=new Image;i.src=src(num(v));await i.decode();return i}));
+ imgs.forEach((im,i)=>{const w=300,h=498,cx=200+i*340,cy=610;x.save();x.translate(cx,cy);x.font='32px '+B;x.fillText(POS[i],0,-h/2-20);if(rev(pick[i]))x.rotate(Math.PI);x.fillStyle='#f8ecd2';x.fillRect(-w/2,-h/2,w,h);x.drawImage(im,-w/2+14,-h/2+14,w-28,(w-28)*1.5);x.strokeStyle='#a87a1f';x.lineWidth=2;x.strokeRect(-w/2+6,-h/2+6,w-12,h-12);x.fillStyle='#1b0f0c';x.font='32px '+A;x.fillText(C[num(pick[i])][0],0,h/2-22);x.restore()});
+ x.fillStyle='#f8ecd2';line("구글에서 '화투타로'를 검색하세요",980,38,B);
+ c.toBlob(async b=>{const f=new File([b],'화투타로.png',{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='화투타로.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)},'image/png')};
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;if(m.className==='pick'&&!pick.length)fan()}size()});
+document.fonts.ready.then(()=>size());addEventListener('load',()=>size());
+const p=(new URLSearchParams(location.search).get('p')||'').split('.').map(Number);
+if(p.length===4&&p.every(Number.isInteger)&&p[0]>=0&&p[0]<Q.length&&p.slice(1).every(v=>v>=0&&v<48)&&new Set(p.slice(1).map(num)).size===3){q=p[0];pick=p.slice(1);friend=true;result(0)}else size();
+fetch('links.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{LINK=j['1']||''}).catch(()=>{});
+}
+</script>
+</body>
+</html>
